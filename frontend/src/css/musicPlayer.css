@@ -1,0 +1,270 @@
+
+.music-player {
+  position: fixed;
+  z-index: 9999;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: 95px;
+  padding: 13px 4%;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  align-items: center;
+  gap: 25px;
+  background: rgba(18, 15, 30, 0.97);
+  border-top: 1px solid rgba(192, 132, 252, 0.25);
+  box-shadow: 0 -8px 35px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(18px);
+  animation: playerSlideUp 0.4s ease;
+}
+
+@keyframes playerSlideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Track information */
+
+.player-track {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.player-cover {
+  width: 58px;
+  height: 58px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.player-track-info {
+  min-width: 0;
+}
+
+.player-track-info h4 {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-track-info p {
+  color: #aaa3bc;
+  font-size: 12px;
+  margin: 0;
+}
+
+/* Controls */
+
+.player-center {
+  width: 100%;
+  max-width: 550px;
+  margin: auto;
+}
+
+.player-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 25px;
+  margin-bottom: 10px;
+}
+
+.player-buttons button,
+.player-extra button {
+  border: none;
+  background: transparent;
+  color: #aaa3bc;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.player-buttons button:hover:not(:disabled),
+.player-extra button:hover {
+  color: #c084fc;
+  transform: scale(1.12);
+}
+
+.player-buttons button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.player-buttons .main-play-button {
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #8b5cf6, #ec4899);
+  color: #fff;
+  font-size: 14px;
+  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+}
+
+.player-buttons .main-play-button:hover {
+  color: #fff;
+  transform: scale(1.1);
+}
+
+/* Progress */
+
+.player-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-progress span {
+  min-width: 35px;
+  color: #aaa3bc;
+  font-size: 10px;
+  text-align: center;
+}
+
+.player-progress input,
+.player-extra input {
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+.player-progress input {
+  flex: 1;
+  height: 4px;
+  background: linear-gradient(
+    to right,
+    #c084fc var(--progress),
+    #40394f var(--progress)
+  );
+}
+
+.player-progress input::-webkit-slider-thumb,
+.player-extra input::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ec4899;
+}
+
+.player-progress input::-moz-range-thumb,
+.player-extra input::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: none;
+  border-radius: 50%;
+  background: #ec4899;
+}
+
+/* Volume */
+
+.player-extra {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+
+.player-extra input {
+  width: 85px;
+  height: 4px;
+  background: #40394f;
+}
+
+.player-close {
+  margin-left: 10px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .music-player {
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 12px 15px;
+  }
+
+  .player-track {
+    grid-column: 1;
+  }
+
+  .player-cover {
+    width: 45px;
+    height: 45px;
+  }
+
+  .player-center {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: none;
+  }
+
+  .player-extra {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .player-extra input {
+    display: none;
+  }
+
+  .player-extra button {
+    font-size: 15px;
+  }
+
+  .player-buttons {
+    margin-bottom: 8px;
+    gap: 22px;
+  }
+
+  .player-buttons .main-play-button {
+    width: 34px;
+    height: 34px;
+  }
+
+  .music-player {
+    min-height: 125px;
+  }
+}
+
+@media (max-width: 380px) {
+  .player-track-info h4 {
+    font-size: 12px;
+  }
+
+  .player-track-info p {
+    font-size: 10px;
+  }
+
+  .player-extra {
+    gap: 7px;
+  }
+
+  .player-close {
+    margin-left: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-player {
+    animation: none;
+  }
+}

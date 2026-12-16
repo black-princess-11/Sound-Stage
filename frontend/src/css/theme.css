@@ -1,0 +1,85 @@
+
+:root {
+  /* Brand Colors */
+  --primary: #9b5cff;
+  --primary-dark: #7536d9;
+  --secondary: #ed4ca5;
+  --accent: #c084fc;
+
+  /* Background Colors */
+  --bg-main: #09090f;
+  --bg-secondary: #11111b;
+  --bg-card: #171725;
+  --bg-hover: #202033;
+
+  /* Text Colors */
+  --text-primary: #ffffff;
+  --text-secondary: #aaa7bb;
+  --text-muted: #77758b;
+
+  /* Borders and Effects */
+  --border: rgba(255, 255, 255, 0.08);
+  --gradient: linear-gradient(135deg, #9b5cff, #ed4ca5);
+  --glow: 0 0 30px rgba(155, 92, 255, 0.2);
+
+  /* Radius */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+  /* Transition */
+  --transition: all 0.3s ease;
+}
+
+body {
+  background: var(--bg-main);
+  color: var(--text-primary);
+}
+
+.section-title {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.section-subtitle {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.gradient-text {
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gradient-btn {
+  background: var(--gradient);
+  color: white;
+  border: none;
+  padding: 12px 26px;
+  border-radius: 30px;
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+.gradient-btn:hover {
+  color: white;
+  transform: translateY(-3px);
+  box-shadow: var(--glow);
+}
+
+.music-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+}
+
+.music-card:hover {
+  transform: translateY(-7px);
+  border-color: rgba(155, 92, 255, 0.5);
+  box-shadow: var(--glow);
+}

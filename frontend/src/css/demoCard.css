@@ -1,0 +1,181 @@
+
+.demo-card {
+  background: #151222;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  overflow: hidden;
+  transition: transform 0.35s ease, border-color 0.35s ease,
+    box-shadow 0.35s ease;
+  height: 100%;
+  position: relative;
+}
+
+.demo-card:hover {
+  transform: translateY(-9px);
+  border-color: rgba(168, 85, 247, 0.55);
+  box-shadow: 0 18px 40px rgba(139, 92, 246, 0.15);
+}
+
+.demo-cover {
+  height: 220px;
+  position: relative;
+  overflow: hidden;
+}
+
+.demo-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.demo-card:hover .demo-cover img {
+  transform: scale(1.09);
+}
+
+.demo-cover-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.15),
+    rgba(0, 0, 0, 0.5)
+  );
+}
+
+.demo-play-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 57px;
+  height: 57px;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8b5cf6, #ec4899);
+  color: white;
+  font-size: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 5px 25px rgba(139, 92, 246, 0.5);
+  transition: 0.3s ease;
+}
+
+.demo-play-btn:hover:not(:disabled) {
+  transform: translate(-50%, -50%) scale(1.13);
+}
+
+.demo-play-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.demo-play-btn.playing {
+  animation: demoPulse 1.5s infinite;
+}
+
+@keyframes demoPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 13px rgba(168, 85, 247, 0);
+  }
+}
+
+.demo-genre {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  padding: 6px 13px;
+  border-radius: 30px;
+  background: rgba(139, 92, 246, 0.85);
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+}
+
+.demo-like-btn {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.4);
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.demo-like-btn:hover,
+.demo-like-btn.liked {
+  color: #fb5c9b;
+  background: white;
+}
+
+.demo-info {
+  padding: 19px;
+}
+
+.demo-title-row h3 {
+  font-size: 17px;
+  color: #fff;
+  font-weight: 700;
+  margin: 0 0 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.demo-artist {
+  color: #aaa3bc;
+  font-size: 13px;
+  margin: 0;
+}
+
+.demo-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 17px;
+  margin-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.demo-duration,
+.demo-likes {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #aaa3bc;
+  font-size: 12px;
+}
+
+.demo-likes svg {
+  color: #ec4899;
+}
+
+@media (max-width: 576px) {
+  .demo-cover {
+    height: 200px;
+  }
+
+  .demo-info {
+    padding: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-card,
+  .demo-cover img,
+  .demo-play-btn,
+  .demo-like-btn {
+    transition: none !important;
+    animation: none !important;
+  }
+}
