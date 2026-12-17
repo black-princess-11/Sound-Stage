@@ -3,11 +3,11 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import {
   FaSearch,
-  FaPlay,
   FaMusic,
   FaHeadphones,
 } from "react-icons/fa";
 import { MdExplore } from "react-icons/md";
+import CommentsSection from "../components/CommentsSection";
 import "../css/explore.css";
 
 const API_URL =
@@ -69,7 +69,6 @@ function Explore() {
 
   return (
     <section className="explore-page">
-
       {/* Hero */}
       <div className="explore-hero">
         <span className="explore-label">
@@ -99,7 +98,6 @@ function Explore() {
 
       {/* Genre Filter */}
       <div className="explore-content">
-
         <div className="explore-filter">
           <div>
             <h2>Discover Demos</h2>
@@ -140,10 +138,8 @@ function Explore() {
         {/* Demo Cards */}
         {!loading && !error && filteredDemos.length > 0 && (
           <div className="explore-grid">
-
             {filteredDemos.map((demo) => (
               <div className="explore-card" key={demo._id}>
-
                 <div className="explore-cover">
                   {demo.cover ? (
                     <img
@@ -183,17 +179,16 @@ function Explore() {
                       controls
                       preload="none"
                     >
-                      <source
-                        src={getFileUrl(demo.audio)}
-                      />
+                      <source src={getFileUrl(demo.audio)} />
                       Your browser does not support audio playback.
                     </audio>
                   )}
                 </div>
 
+                {/* Comments */}
+                <CommentsSection demoId={demo._id} />
               </div>
             ))}
-
           </div>
         )}
 
@@ -209,7 +204,6 @@ function Explore() {
             </p>
           </div>
         )}
-
       </div>
     </section>
   );

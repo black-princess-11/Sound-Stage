@@ -1,14 +1,6 @@
-import React,{useState} from "react";
+
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  FaArrowRight,
-  FaMusic,
-  FaMicrophone,
-  FaUsers,
-  FaHeadphones,
-  FaPlay,
-  FaWaveSquare,
-} from "react-icons/fa";
 import MusicPlayer from "../components/MusicPlayer";
 import DemoCard from "../components/DemoCard";
 import "../css/home.css";
@@ -47,14 +39,38 @@ const demos = [
 ];
 
 const genres = [
-  "Indie Rock",
-  "Pop",
-  "Hip Hop",
-  "Electronic",
-  "Jazz",
-  "Alternative",
-  "R&B",
-  "Acoustic",
+  {
+    name: "Indie Rock",
+    image: "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=700",
+  },
+  {
+    name: "Pop",
+    image: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=700",
+  },
+  {
+    name: "Hip Hop",
+    image: "https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?w=700",
+  },
+  {
+    name: "Electronic",
+    image: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=700",
+  },
+  {
+    name: "Jazz",
+    image: "https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?w=700",
+  },
+  {
+    name: "Alternative",
+    image: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=700",
+  },
+  {
+    name: "R&B",
+    image: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=700",
+  },
+  {
+    name: "Acoustic",
+    image: "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=700",
+  },
 ];
 
 const artists = [
@@ -79,110 +95,145 @@ const Home = () => {
   const [currentTrack, setCurrentTrack] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  // Play selected demo
   const playTrack = (track) => {
     const index = demos.findIndex((demo) => demo.id === track.id);
+
+    if (index === -1) return;
 
     setCurrentIndex(index);
     setCurrentTrack(track);
   };
 
-  // Next song
   const playNext = () => {
     const nextIndex = (currentIndex + 1) % demos.length;
-
     setCurrentIndex(nextIndex);
     setCurrentTrack(demos[nextIndex]);
   };
 
-  // Previous song
   const playPrevious = () => {
     const previousIndex = (currentIndex - 1 + demos.length) % demos.length;
-
     setCurrentIndex(previousIndex);
     setCurrentTrack(demos[previousIndex]);
   };
 
-  // Close player
   const closePlayer = () => {
     setCurrentTrack(null);
     setCurrentIndex(0);
   };
+
   return (
-    <div className="home-page">
-      {/* HERO */}
+    <main className="home-page">
+
+      {/* HERO SECTION */}
       <section className="hero-section">
-        <div className="hero-glow hero-glow-one"></div>
-        <div className="hero-glow hero-glow-two"></div>
+        <div className="hero-glow hero-glow-one" />
+        <div className="hero-glow hero-glow-two" />
 
         <div className="container">
           <div className="row align-items-center gy-5">
-            <div className="col-lg-7">
-              <span className="hero-badge">
-                <FaWaveSquare /> THE CREATIVE MUSIC COMMUNITY
-              </span>
 
-              <h1>
-                Your Sound.
-                <br />
-                Your <span>Stage.</span>
-                <br />
-                Your Community.
-              </h1>
+            <div className="col-lg-6">
+              <div className="hero-content">
 
-              <p className="hero-description">
-                Discover independent artists, share your demos and find the
-                perfect collaborators to bring your musical vision to life.
-              </p>
+                <span className="hero-badge">
+                  <span className="badge-dot" />
+                  A CREATIVE SPACE FOR MUSIC MAKERS
+                </span>
 
-              <div className="hero-buttons">
-                <Link to="/explore" className="btn-primary-custom">
-                  Explore Music <FaArrowRight />
-                </Link>
+                <h1>
+                  Make music.
+                  <br />
+                  Find your <span>people.</span>
+                  <br />
+                  Create something
+                  <br />
+                  unforgettable.
+                </h1>
 
-                <Link to="/register" className="btn-outline-custom">
-                  Join the Community
-                </Link>
-              </div>
+                <p className="hero-description">
+                  A place where independent artists meet, share original
+                  sounds, discover fresh talent and turn creative ideas into
+                  something real.
+                </p>
 
-              <div className="hero-stats">
-                <div>
-                  <h3>1K+</h3>
-                  <p>Artists</p>
+                <div className="hero-buttons">
+                  <Link to="/explore" className="btn-primary-custom">
+                    Explore Music <span className="button-arrow">→</span>
+                  </Link>
+
+                  <Link to="/register" className="btn-outline-custom">
+                    Join the Community
+                  </Link>
                 </div>
-                <div>
-                  <h3>5K+</h3>
-                  <p>Demos Shared</p>
-                </div>
-                <div>
-                  <h3>500+</h3>
-                  <p>Collaborations</p>
-                </div>
-              </div>
-            </div>
 
-            <div className="col-lg-5">
-              <div className="hero-image-card">
-                <img
-                  src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=900"
-                  alt="Music recording studio"
-                />
-
-                <div className="hero-floating-card">
-                  <span className="floating-icon">
-                    <FaMusic />
-                  </span>
+                <div className="hero-stats">
                   <div>
-                    <strong>Make Music Together</strong>
-                    <p>Find your creative people</p>
+                    <h3>1K+</h3>
+                    <p>Artists</p>
+                  </div>
+
+                  <div>
+                    <h3>5K+</h3>
+                    <p>Demos shared</p>
+                  </div>
+
+                  <div>
+                    <h3>500+</h3>
+                    <p>Collaborations</p>
                   </div>
                 </div>
 
-                <div className="hero-music-icon">
-                  <FaPlay />
-                </div>
               </div>
             </div>
+
+            <div className="col-lg-6">
+              <div className="hero-visual">
+
+                <div className="hero-image-card">
+                  <img
+                    src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1100"
+                    alt="Musicians creating music in a recording studio"
+                  />
+
+                  <div className="image-caption">
+                    <span className="caption-indicator" />
+                    INSIDE THE CREATIVE SPACE
+                  </div>
+                </div>
+
+                <div className="hero-floating-card">
+                  <div className="floating-artwork">
+                    <img
+                      src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=200"
+                      alt="Artist recording vocals"
+                    />
+                  </div>
+
+                  <div>
+                    <strong>Make music together</strong>
+                    <p>Your next creative connection starts here.</p>
+                  </div>
+                </div>
+
+                <div className="hero-side-note">
+                  <span>01 / 03</span>
+                  <p>Discover. Connect. Create.</p>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* INTRO STRIP */}
+      <section className="home-intro-strip">
+        <div className="container">
+          <div className="intro-strip-content">
+            <p>MADE FOR THE PEOPLE BEHIND THE MUSIC</p>
+            <div className="intro-strip-line" />
+            <span>Singers · Producers · Songwriters · Musicians</span>
           </div>
         </div>
       </section>
@@ -190,41 +241,55 @@ const Home = () => {
       {/* FEATURED DEMOS */}
       <section className="featured-section section-padding">
         <div className="container">
+
           <div className="section-heading">
             <div>
-              <span className="section-label">DISCOVER NEW SOUNDS</span>
+              <span className="section-label">
+                FRESH FROM THE COMMUNITY
+              </span>
+
               <h2>
-                Featured <span>Demos</span>
+                Sounds worth <span>hearing.</span>
               </h2>
-              <p>Fresh ideas and original sounds from independent artists.</p>
+
+              <p>
+                Original ideas, unfinished gems and fresh releases from
+                independent artists.
+              </p>
             </div>
 
             <Link to="/explore" className="view-all-link">
-              Explore all <FaArrowRight />
+              Explore all <span>→</span>
             </Link>
           </div>
 
           <div className="row g-4">
             {demos.map((demo) => (
               <div className="col-lg-4 col-md-6" key={demo.id}>
-                <DemoCard {...demo} 
-                onPlayTrack={playTrack} />
+                <DemoCard {...demo} onPlayTrack={playTrack} />
               </div>
             ))}
           </div>
+
         </div>
       </section>
 
-      {/* GENRES */}
+      {/* MUSIC GENRES */}
       <section className="genres-section section-padding">
         <div className="container">
+
           <div className="section-heading">
             <div>
-              <span className="section-label">FIND YOUR VIBE</span>
+              <span className="section-label">FOLLOW YOUR SOUND</span>
+
               <h2>
-                Explore by <span>Genre</span>
+                Find your <span>kind of music.</span>
               </h2>
-              <p>Discover music that matches your creative energy.</p>
+
+              <p>
+                From quiet acoustic sessions to energetic electronic sounds,
+                find the music that feels like you.
+              </p>
             </div>
           </div>
 
@@ -232,52 +297,154 @@ const Home = () => {
             {genres.map((genre, index) => (
               <Link
                 to="/explore"
-                className={`genre-card genre-card-${(index % 4) + 1}`}
-                key={genre}
+                className="genre-card"
+                key={genre.name}
               >
-                <FaMusic />
-                <span>{genre}</span>
-                <FaArrowRight className="genre-arrow" />
+                <img
+                  src={genre.image}
+                  alt={`${genre.name} music`}
+                  className="genre-image"
+                  loading="lazy"
+                />
+
+                <div className="genre-overlay" />
+
+                <div className="genre-card-content">
+                  <span className="genre-number">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+
+                  <h3>{genre.name}</h3>
+
+                  <span className="genre-arrow">↗</span>
+                </div>
               </Link>
             ))}
           </div>
+
         </div>
       </section>
 
       {/* ARTISTS */}
       <section className="artists-section section-padding">
         <div className="container">
+
           <div className="section-heading">
             <div>
-              <span className="section-label">MEET THE CREATORS</span>
+              <span className="section-label">PEOPLE MAKING THE SOUND</span>
+
               <h2>
-                Discover <span>Artists</span>
+                Meet the <span>creators.</span>
               </h2>
-              <p>Meet independent musicians and creative minds.</p>
+
+              <p>
+                Get inspired by artists with their own stories, sounds and
+                creative ideas.
+              </p>
             </div>
 
             <Link to="/collaborators" className="view-all-link">
-              Find artists <FaArrowRight />
+              Find artists <span>→</span>
             </Link>
           </div>
 
           <div className="row g-4">
-            {artists.map((artist) => (
+            {artists.map((artist, index) => (
               <div className="col-lg-4 col-md-6" key={artist.name}>
-                <div className="artist-card">
+                <article className="artist-card">
+
                   <div className="artist-image">
                     <img src={artist.image} alt={artist.name} />
+
+                    <span className="artist-index">
+                      ARTIST 0{index + 1}
+                    </span>
                   </div>
 
-                  <h3>{artist.name}</h3>
-                  <p>{artist.role}</p>
+                  <div className="artist-details">
+                    <div>
+                      <h3>{artist.name}</h3>
+                      <p>{artist.role}</p>
+                    </div>
 
-                  <Link to="/collaborators">
-                    View Profile <FaArrowRight />
-                  </Link>
-                </div>
+                    <Link
+                      to="/collaborators"
+                      aria-label={`View ${artist.name}'s profile`}
+                    >
+                      ↗
+                    </Link>
+                  </div>
+
+                </article>
               </div>
             ))}
+          </div>
+
+        </div>
+      </section>
+
+      {/* COLLABORATION SECTION */}
+      <section className="collab-section section-padding">
+        <div className="container">
+          <div className="row align-items-center gy-5">
+
+            <div className="col-lg-6">
+              <div className="collab-image">
+                <img
+                  src="https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?w=1000"
+                  alt="Live music performance with musicians"
+                />
+
+                <div className="collab-image-label">
+                  <span>GOOD MUSIC</span>
+                  <strong>Happens together.</strong>
+                </div>
+              </div>
+            </div>
+
+            <div className="col-lg-6">
+              <div className="collab-content">
+
+                <span className="section-label">
+                  MORE THAN A MUSIC PLATFORM
+                </span>
+
+                <h2>
+                  Your next great song could start with a{" "}
+                  <span>connection.</span>
+                </h2>
+
+                <p>
+                  Find people who understand your creative vision. Start a
+                  project, exchange ideas, share your work and build something
+                  that none of you could have made alone.
+                </p>
+
+                <div className="collab-points">
+                  <div>
+                    <span>01</span>
+                    <p>Connect with musicians who share your interests.</p>
+                  </div>
+
+                  <div>
+                    <span>02</span>
+                    <p>Share demos and get creative feedback.</p>
+                  </div>
+
+                  <div>
+                    <span>03</span>
+                    <p>Turn your ideas into collaborative projects.</p>
+                  </div>
+                </div>
+
+                <Link to="/collaborators" className="btn-primary-custom">
+                  Find Your Collaborators
+                  <span className="button-arrow">→</span>
+                </Link>
+
+              </div>
+            </div>
+
           </div>
         </div>
       </section>
@@ -285,51 +452,98 @@ const Home = () => {
       {/* HOW IT WORKS */}
       <section className="how-section section-padding">
         <div className="container">
+
           <div className="section-heading text-center">
             <div>
-              <span className="section-label">YOUR CREATIVE JOURNEY</span>
+              <span className="section-label">
+                START YOUR CREATIVE JOURNEY
+              </span>
+
               <h2>
-                How Sound <span>Stage Works</span>
+                Three steps. <span>One community.</span>
               </h2>
-              <p>Three simple steps to start creating together.</p>
+
+              <p>
+                Getting started is simple. Bring your ideas and let the music
+                take shape.
+              </p>
             </div>
           </div>
 
           <div className="row g-4">
+
             <div className="col-md-4">
-              <div className="how-card">
-                <div className="how-icon">
-                  <FaMicrophone />
+              <article className="how-card">
+                <div className="how-card-top">
+                  <span>01</span>
+                  <span className="how-line" />
                 </div>
-                <span>01</span>
+
+                <div className="how-photo">
+                  <img
+                    src="https://images.unsplash.com/photo-1598653222000-6b7b7a552625?w=700"
+                    alt="Recording music in a studio"
+                    loading="lazy"
+                  />
+                </div>
+
                 <h3>Share Your Sound</h3>
-                <p>Upload your original demos and showcase your talent.</p>
-              </div>
-            </div>
 
-            <div className="col-md-4">
-              <div className="how-card">
-                <div className="how-icon">
-                  <FaUsers />
-                </div>
-                <span>02</span>
-                <h3>Find Collaborators</h3>
                 <p>
-                  Connect with singers, producers, songwriters and musicians.
+                  Upload your original demos, share your ideas and let people
+                  hear what you are creating.
                 </p>
-              </div>
+              </article>
             </div>
 
             <div className="col-md-4">
-              <div className="how-card">
-                <div className="how-icon">
-                  <FaHeadphones />
+              <article className="how-card">
+                <div className="how-card-top">
+                  <span>02</span>
+                  <span className="how-line" />
                 </div>
-                <span>03</span>
-                <h3>Create Together</h3>
-                <p>Start projects, exchange ideas and make music together.</p>
-              </div>
+
+                <div className="how-photo">
+                  <img
+                    src="https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?w=700"
+                    alt="Musicians performing together"
+                    loading="lazy"
+                  />
+                </div>
+
+                <h3>Find Collaborators</h3>
+
+                <p>
+                  Meet singers, producers, songwriters and musicians who can
+                  bring new energy to your ideas.
+                </p>
+              </article>
             </div>
+
+            <div className="col-md-4">
+              <article className="how-card">
+                <div className="how-card-top">
+                  <span>03</span>
+                  <span className="how-line" />
+                </div>
+
+                <div className="how-photo">
+                  <img
+                    src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=700"
+                    alt="Artist performing on stage"
+                    loading="lazy"
+                  />
+                </div>
+
+                <h3>Create Together</h3>
+
+                <p>
+                  Start projects, exchange feedback and turn shared creativity
+                  into music you are proud of.
+                </p>
+              </article>
+            </div>
+
           </div>
         </div>
       </section>
@@ -338,24 +552,39 @@ const Home = () => {
       <section className="home-cta-section">
         <div className="container">
           <div className="home-cta">
-            <div className="cta-icon">
-              <FaMusic />
-            </div>
-            <span>YOUR NEXT COLLABORATION STARTS HERE</span>
+
+            <div className="cta-decoration cta-decoration-one" />
+            <div className="cta-decoration cta-decoration-two" />
+
+            <span className="section-label">
+              YOUR NEXT CHAPTER STARTS HERE
+            </span>
+
             <h2>
-              Ready to Make Some <span>Noise?</span>
+              Got a sound?
+              <br />
+              <span>Give it a stage.</span>
             </h2>
+
             <p>
-              Your next great song could start with one connection. Join the
-              Sound Stage community today.
+              Join a creative community where your ideas can find the right
+              people, the right energy and the chance to become something
+              special.
             </p>
+
             <Link to="/register" className="btn-primary-custom">
-              Get Started <FaArrowRight />
+              Join Sound Stage
+              <span className="button-arrow">→</span>
             </Link>
+
+            <div className="cta-bottom-note">
+              YOUR MUSIC. YOUR PEOPLE. YOUR STAGE.
+            </div>
+
           </div>
         </div>
-        
       </section>
+
       {/* MUSIC PLAYER */}
       <MusicPlayer
         track={currentTrack}
@@ -364,7 +593,7 @@ const Home = () => {
         onPrevious={playPrevious}
       />
 
-    </div>
+    </main>
   );
 };
 

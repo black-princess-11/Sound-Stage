@@ -43,18 +43,23 @@ const Projects = () => {
 
   const token = localStorage.getItem("token");
 
-  // Safely read the logged-in user
   let currentUser = null;
 
   try {
     currentUser = JSON.parse(localStorage.getItem("user") || "null");
-  } catch (error) {
+  } catch {
     currentUser = null;
   }
 
   const currentUserId = currentUser?._id || currentUser?.id;
 
-  // Fetch all projects
+  // Notification
+  const showMessage = (text, type = "success") => {
+    setMessage(text);
+    setMessageType(type);
+  };
+
+  // Fetch projects
   const fetchProjects = async () => {
     try {
       setLoading(true);
@@ -78,19 +83,6 @@ const Projects = () => {
     fetchProjects();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Show notification
-  const showMessage = (text, type = "success") => {
-    setMessage(text);
-    setMessageType(type);
-
-    window.clearTimeout(window.projectMessageTimer);
-
-    window.projectMessageTimer = window.setTimeout(() => {
-      setMessage("");
-      setMessageType("");
-    }, 4000);
-  };
 
   // Handle form changes
   const handleChange = (e) => {
@@ -131,11 +123,6 @@ const Projects = () => {
         }
       );
 
-      showMessage(
-        response.data.message || "Project created successfully!",
-        "success"
-      );
-
       setFormData({
         title: "",
         genre: "",
@@ -143,7 +130,13 @@ const Projects = () => {
       });
 
       setShowCreateModal(false);
+
       await fetchProjects();
+
+      showMessage(
+        response.data.message || "Project created successfully!",
+        "success"
+      );
     } catch (error) {
       console.error("Create project error:", error);
 
@@ -156,7 +149,7 @@ const Projects = () => {
     }
   };
 
-  // Fetch musicians for invitation
+  // Fetch users
   const fetchUsers = async () => {
     try {
       const response = await axios.get(`${API_URL}/api/users`);
@@ -166,9 +159,11 @@ const Projects = () => {
         : response.data.users || [];
 
       setUsers(userList);
+      return userList;
     } catch (error) {
       console.error("Fetch users error:", error);
       showMessage("Unable to load musicians.", "error");
+      return [];
     }
   };
 
@@ -199,9 +194,7 @@ const Projects = () => {
 
       const response = await axios.post(
         `${API_URL}/api/projects/${selectedProject._id}/invite`,
-        {
-          userId: selectedUser,
-        },
+        { userId: selectedUser },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -209,13 +202,13 @@ const Projects = () => {
         }
       );
 
+      setSelectedProject(null);
+      setSelectedUser("");
+
       showMessage(
         response.data.message || "Invitation sent successfully!",
         "success"
       );
-
-      setSelectedProject(null);
-      setSelectedUser("");
     } catch (error) {
       console.error("Send invitation error:", error);
 
@@ -241,7 +234,7 @@ const Projects = () => {
     );
   });
 
-  // Check project ownership
+  // Check project owner
   const isProjectOwner = (project) => {
     const ownerId =
       project.owner?._id ||
@@ -268,9 +261,35 @@ const Projects = () => {
 
   return (
     <main className="projects-page">
-      {/* Background effects */}
       <div className="projects-bg-glow projects-glow-one"></div>
       <div className="projects-bg-glow projects-glow-two"></div>
+
+      {/* Notification - fixed above page and modals */}
+      {message && (
+        <div
+          className={`projects-alert ${messageType}`}
+          role="alert"
+        >
+          {messageType === "success" ? (
+            <FaCheckCircle />
+          ) : (
+            <FaExclamationCircle />
+          )}
+
+          <span>{message}</span>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMessage("");
+              setMessageType("");
+            }}
+            aria-label="Close notification"
+          >
+            <FaTimes />
+          </button>
+        </div>
+      )}
 
       {/* Header */}
       <section className="projects-header">
@@ -296,28 +315,6 @@ const Projects = () => {
           <FaPlus /> Create Project
         </button>
       </section>
-
-      {/* Notification */}
-      {message && (
-        <div className={`projects-alert ${messageType}`}>
-          {messageType === "success" ? (
-            <FaCheckCircle />
-          ) : (
-            <FaExclamationCircle />
-          )}
-          <span>{message}</span>
-
-          <button
-            onClick={() => {
-              setMessage("");
-              setMessageType("");
-            }}
-            aria-label="Close notification"
-          >
-            <FaTimes />
-          </button>
-        </div>
-      )}
 
       {/* Statistics */}
       <section className="projects-stats">
@@ -368,12 +365,14 @@ const Projects = () => {
       <section className="projects-toolbar">
         <div className="projects-search">
           <FaSearch />
+
           <input
             type="text"
             placeholder="Search projects, genres or creators..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
+
           {searchTerm && (
             <button onClick={() => setSearchTerm("")}>
               <FaTimes />
@@ -390,7 +389,9 @@ const Projects = () => {
       <section className="projects-content">
         <div className="projects-section-title">
           <div>
-            <span className="projects-eyebrow">EXPLORE THE COMMUNITY</span>
+            <span className="projects-eyebrow">
+              EXPLORE THE COMMUNITY
+            </span>
             <h2>Discover Projects</h2>
           </div>
         </div>
@@ -621,6 +622,7 @@ const Projects = () => {
               {users
                 .filter((user) => {
                   const userId = String(user._id || user.id);
+
                   const ownerId = String(
                     selectedProject.owner?._id ||
                       selectedProject.owner?.id ||
@@ -635,7 +637,10 @@ const Projects = () => {
                   return userId !== ownerId && !alreadyMember;
                 })
                 .map((user) => (
-                  <option key={user._id || user.id} value={user._id || user.id}>
+                  <option
+                    key={user._id || user.id}
+                    value={user._id || user.id}
+                  >
                     {user.name} (@{user.username}) - {user.role}
                   </option>
                 ))}
@@ -647,7 +652,9 @@ const Projects = () => {
               disabled={sendingInvite || !selectedUser}
             >
               <FaPaperPlane />
-              {sendingInvite ? "Sending Invitation..." : "Send Invitation"}
+              {sendingInvite
+                ? "Sending Invitation..."
+                : "Send Invitation"}
             </button>
           </div>
         </div>

@@ -151,3 +151,21 @@
     padding: 28px 20px;
   }
 }
+
+.forgot-password-link {
+  display: flex;
+  justify-content: flex-end;
+  margin: 10px 0 18px;
+}
+
+.forgot-password-link a {
+  color: #c084fc;
+  font-size: 13px;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.forgot-password-link a:hover {
+  color: #ec4899;
+  text-decoration: underline;
+}

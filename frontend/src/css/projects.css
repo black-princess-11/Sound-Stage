@@ -41,6 +41,59 @@
 }
 
 /* =========================================
+   NOTIFICATION
+========================================= */
+
+.projects-alert {
+  position: fixed;
+  top: 90px;
+  right: 25px;
+  z-index: 10001;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: min(400px, calc(100% - 40px));
+  padding: 17px 20px;
+
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 13px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+  animation: projectsAlertIn 0.4s ease both;
+}
+
+.projects-alert.success {
+  background: #123d2b;
+  color: #86efac;
+  border-color: #22c55e;
+}
+
+.projects-alert.error {
+  background: #451c28;
+  color: #fca5a5;
+  border-color: #ef4444;
+}
+
+.projects-alert span {
+  flex: 1;
+}
+
+.projects-alert button {
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* =========================================
    HEADER
 ========================================= */
 
@@ -120,46 +173,6 @@
 }
 
 /* =========================================
-   NOTIFICATIONS
-========================================= */
-
-.projects-alert {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px 18px;
-  margin-bottom: 25px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  font-size: 14px;
-  animation: projectsFadeUp 0.3s ease both;
-}
-
-.projects-alert.success {
-  background: rgba(34, 197, 94, 0.1);
-  color: #86efac;
-  border-color: rgba(34, 197, 94, 0.25);
-}
-
-.projects-alert.error {
-  background: rgba(239, 68, 68, 0.1);
-  color: #fca5a5;
-  border-color: rgba(239, 68, 68, 0.25);
-}
-
-.projects-alert span {
-  flex: 1;
-}
-
-.projects-alert button {
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-/* =========================================
    STATISTICS
 ========================================= */
 
@@ -222,7 +235,7 @@
 }
 
 /* =========================================
-   SEARCH TOOLBAR
+   SEARCH
 ========================================= */
 
 .projects-toolbar {
@@ -244,7 +257,7 @@
   border-radius: 12px;
   background: rgba(28, 22, 42, 0.85);
   color: #c084fc;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: 0.3s ease;
 }
 
 .projects-search:focus-within {
@@ -693,7 +706,7 @@
   color: #ffffff;
   font-family: inherit;
   font-size: 13px;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: 0.25s ease;
 }
 
 .project-modal select {
@@ -765,6 +778,18 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes projectsAlertIn {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
@@ -887,5 +912,11 @@
 
   .project-card-footer {
     flex-direction: column;
+  }
+
+  .projects-alert {
+    top: 75px;
+    right: 15px;
+    width: calc(100% - 30px);
   }
 }

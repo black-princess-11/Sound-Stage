@@ -1,99 +1,148 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import {
-  FaMusic,
-  FaHome,
-  FaCompass,
-  FaUsers,
-  FaFolderOpen,
-  FaEnvelope,
-  FaUserCircle,
-  FaSignOutAlt,
-  FaPlus,
-  FaBars,
-  FaTimes,
-} from "react-icons/fa";
-
+import { useTheme } from "../context/ThemeContext";
 import "../css/navbar.css";
+
+const API_URL =
+  process.env.REACT_APP_API_URL || "http://localhost:5000";
+
+const getStoredUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem("user")) || null;
+  } catch {
+    return null;
+  }
+};
 
 const Navbar = () => {
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
-  // Authentication state
-  const isLoggedIn = Boolean(localStorage.getItem("token"));
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [user, setUser] = useState(getStoredUser);
+  const [imageFailed, setImageFailed] = useState(false);
+
+  const token = localStorage.getItem("token");
+  const isLoggedIn = Boolean(token && user);
+
+  useEffect(() => {
+    const updateUser = () => {
+      setUser(getStoredUser());
+      setImageFailed(false);
+    };
+
+    window.addEventListener("profileUpdated", updateUser);
+    window.addEventListener("storage", updateUser);
+
+    return () => {
+      window.removeEventListener("profileUpdated", updateUser);
+      window.removeEventListener("storage", updateUser);
+    };
+  }, []);
+
+  const profileImage = user?.profileImage
+    ? user.profileImage.startsWith("http")
+      ? user.profileImage
+      : `${API_URL}${user.profileImage}`
+    : "";
 
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+
+    setUser(null);
     setMenuOpen(false);
+
     navigate("/login");
   };
 
   const closeMenu = () => setMenuOpen(false);
 
   const navLinks = [
-    { name: "Home", path: "/home", icon: <FaHome /> },
-    { name: "Explore", path: "/explore", icon: <FaCompass /> },
-    {
-      name: "Collaborators",
-      path: "/collaborators",
-      icon: <FaUsers />,
-    },
-    { name: "Projects", path: "/projects", icon: <FaFolderOpen /> },
-    { name: "Messages", path: "/messages", icon: <FaEnvelope /> },
+    { name: "Home", path: "/home" },
+    { name: "Explore", path: "/explore" },
+    { name: "Collaborators", path: "/collaborators" },
+    { name: "Projects", path: "/projects" },
+    { name: "Messages", path: "/messages" },
+    { name: "Invitations", path: "/invitations" },
   ];
 
   return (
-    <nav className="ss-navbar navbar navbar-expand-lg">
-      <div className="container">
+    <nav className="ss-navbar">
+      <div className="ss-navbar-container">
 
-        {/* Logo */}
-        <Link to="/" className="ss-brand" onClick={closeMenu}>
-          <span className="brand-icon">
-            <FaMusic />
-          </span>
-
-          <span>
-            Sound<span className="brand-highlight">Stage</span>
-          </span>
+        {/* BRAND */}
+        <Link
+          to="/home"
+          className="ss-brand"
+          onClick={closeMenu}
+        >
+          <span className="brand-main">Sound</span>
+          <span className="brand-highlight">Stage</span>
+          <span className="brand-dot"></span>
         </Link>
 
-        {/* Mobile Toggle */}
+        {/* MOBILE MENU BUTTON */}
         <button
-          className="ss-mobile-toggle"
+          className={`ss-mobile-toggle ${
+            menuOpen ? "menu-active" : ""
+          }`}
           type="button"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle navigation"
           aria-expanded={menuOpen}
         >
-          {menuOpen ? <FaTimes /> : <FaBars />}
+          <span></span>
+          <span></span>
+          <span></span>
         </button>
 
-        {/* Navigation */}
+        {/* NAVIGATION */}
         <div className={`ss-nav-content ${menuOpen ? "show" : ""}`}>
 
-          <ul className="navbar-nav ss-nav-links mx-auto">
-            {navLinks.map((link) => (
-              <li className="nav-item" key={link.path}>
+          <ul className="ss-nav-links">
+            {navLinks.map((link, index) => (
+              <li
+                key={link.path}
+                style={{ "--link-index": index }}
+              >
                 <NavLink
                   to={link.path}
-                  end={link.path === "/"}
                   className={({ isActive }) =>
                     `ss-nav-link ${isActive ? "active" : ""}`
                   }
                   onClick={closeMenu}
                 >
-                  <span className="nav-icon">{link.icon}</span>
                   {link.name}
                 </NavLink>
               </li>
             ))}
           </ul>
 
-          {/* Authentication Buttons */}
+          {/* ACTION BUTTONS */}
           <div className="ss-nav-actions">
+
+            {/* DAY / NIGHT TOGGLE */}
+            <button
+              type="button"
+              className="ss-theme-toggle"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${
+                theme === "light" ? "dark" : "light"
+              } mode`}
+              title={`Switch to ${
+                theme === "light" ? "dark" : "light"
+              } mode`}
+            >
+              <span
+                className={`ss-theme-icon ${
+                  theme === "dark" ? "dark-mode" : ""
+                }`}
+              >
+                {theme === "light" ? "☀" : "☾"}
+              </span>
+            </button>
 
             {isLoggedIn ? (
               <>
@@ -102,25 +151,33 @@ const Navbar = () => {
                   className="ss-upload-btn"
                   onClick={closeMenu}
                 >
-                  <FaPlus /> Upload Demo
+                  <span>Upload Demo</span>
                 </Link>
 
                 <Link
                   to="/profile"
                   className="ss-profile-btn"
                   onClick={closeMenu}
-                  aria-label="Profile"
+                  aria-label="Open profile"
+                  title="Profile"
                 >
-                  <FaUserCircle />
-                  <span>Profile</span>
+                  {profileImage && !imageFailed ? (
+                    <img
+                      src={profileImage}
+                      alt="Profile"
+                      className="ss-navbar-avatar"
+                      onError={() => setImageFailed(true)}
+                    />
+                  ) : (
+                    <span className="ss-navbar-avatar-placeholder"></span>
+                  )}
                 </Link>
 
                 <button
                   className="ss-logout-btn"
                   onClick={handleLogout}
                 >
-                  <FaSignOutAlt />
-                  <span>Logout</span>
+                  Logout
                 </button>
               </>
             ) : (
@@ -142,7 +199,6 @@ const Navbar = () => {
                 </Link>
               </>
             )}
-
           </div>
         </div>
       </div>

@@ -9,6 +9,9 @@ const authRoutes = require("./routes/authRoutes");
 const demoRoutes = require("./routes/demoRoutes");
 const userRoutes = require("./routes/userRoutes");
 const projectRoutes = require("./routes/projectRoutes");
+const commentRoutes = require("./routes/commentRoutes");
+const messageRoutes = require("./routes/messageRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 const app = express();
 
 app.use(cors({
@@ -30,6 +33,10 @@ app.use("/api/demos", demoRoutes);
 app.use("/api/users", userRoutes);
 // Project routes
 app.use("/api/projects", projectRoutes);
+app.use("/api/comments", commentRoutes);
+app.use("/api/messages", messageRoutes);
+//admin routes
+app.use("/api/admin", adminRoutes);
 // Home route
 app.get("/", (req, res) => {
   res.json({

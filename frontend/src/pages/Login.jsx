@@ -2,7 +2,11 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { FaMusic, FaEnvelope, FaLock } from "react-icons/fa";
+import {
+  FaMusic,
+  FaEnvelope,
+  FaLock,
+} from "react-icons/fa";
 import "../css/auth.css";
 
 const Login = () => {
@@ -36,14 +40,21 @@ const Login = () => {
 
       const { token, user } = response.data;
 
+      // Save logged-in account information
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(user));
 
-      
-      navigate("/home");
+      // Identify account using its role
+      if (user.role === "admin") {
+        navigate("/admin/dashboard");
+      } else {
+        navigate("/home");
+      }
+
     } catch (err) {
       setError(
-        err.response?.data?.message || "Login failed. Check your details."
+        err.response?.data?.message ||
+          "Login failed. Check your details."
       );
     } finally {
       setLoading(false);
@@ -90,13 +101,20 @@ const Login = () => {
             />
           </div>
 
+          <div className="forgot-password-link">
+            <Link to="/forgot-password">
+              Forgot Password?
+            </Link>
+          </div>
+
           <button type="submit" disabled={loading}>
             {loading ? "Logging in..." : "Login"}
           </button>
         </form>
 
         <div className="auth-switch">
-          Don't have an account? <Link to="/register">Register</Link>
+          Don't have an account?{" "}
+          <Link to="/register">Register</Link>
         </div>
       </div>
     </div>

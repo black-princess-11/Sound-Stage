@@ -19,6 +19,12 @@ const demoSchema = new mongoose.Schema(
       default: "",
     },
 
+    artist: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+
     audio: {
       type: String,
       required: true,

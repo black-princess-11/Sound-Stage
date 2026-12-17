@@ -39,17 +39,37 @@ const userSchema = new mongoose.Schema(
       default: "",
     },
 
-    genres: [{
-      type: String,
-    }],
+    genres: {
+      type: [String],
+      default: [],
+    },
 
     role: {
       type: String,
-      enum: ["musician", "producer", "artist"],
+      enum: ["musician", "producer", "artist", "admin"],
       default: "musician",
     },
+
+    // Account Status
+    isBlocked: {
+      type: Boolean,
+      default: false,
+    },
+
+    // Password reset fields
+    resetPasswordToken: {
+      type: String,
+      default: null,
+    },
+
+    resetPasswordExpires: {
+      type: Date,
+      default: null,
+    },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 
 module.exports = mongoose.model("User", userSchema);
