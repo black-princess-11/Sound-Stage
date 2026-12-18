@@ -1,16 +1,19 @@
 
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
+
 import {
   FaMusic,
   FaEnvelope,
   FaLock,
 } from "react-icons/fa";
+
 import "../css/auth.css";
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [formData, setFormData] = useState({
     email: "",
@@ -29,6 +32,7 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     setError("");
     setLoading(true);
 
@@ -40,20 +44,34 @@ const Login = () => {
 
       const { token, user } = response.data;
 
-      // Save logged-in account information
+      if (!token || !user) {
+        throw new Error("Invalid login response from server.");
+      }
+
+      // Save authentication information
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(user));
 
-      // Identify account using its role
+      // Redirect according to account role
       if (user.role === "admin") {
-        navigate("/admin/dashboard");
+        navigate("/admin/dashboard", { replace: true });
       } else {
-        navigate("/home");
+        // Return to the originally requested page if available
+        const previousPage = location.state?.from;
+
+        const destination = previousPage?.pathname
+          ? previousPage.pathname +
+            (previousPage.search || "") +
+            (previousPage.hash || "")
+          : "/home";
+
+        navigate(destination, { replace: true });
       }
 
     } catch (err) {
       setError(
         err.response?.data?.message ||
+          err.message ||
           "Login failed. Check your details."
       );
     } finally {
@@ -64,6 +82,7 @@ const Login = () => {
   return (
     <div className="auth-page">
       <div className="auth-card">
+
         <div className="auth-brand">
           <FaMusic />
           <span>Sound Stage</span>
@@ -72,12 +91,19 @@ const Login = () => {
         <h2>Welcome Back</h2>
         <p>Continue your musical journey.</p>
 
-        {error && <div className="auth-error">{error}</div>}
+        {error && (
+          <div className="auth-error">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
+
           <label>Email Address</label>
+
           <div className="auth-input">
             <FaEnvelope />
+
             <input
               type="email"
               name="email"
@@ -89,8 +115,10 @@ const Login = () => {
           </div>
 
           <label>Password</label>
+
           <div className="auth-input">
             <FaLock />
+
             <input
               type="password"
               name="password"
@@ -110,12 +138,16 @@ const Login = () => {
           <button type="submit" disabled={loading}>
             {loading ? "Logging in..." : "Login"}
           </button>
+
         </form>
 
         <div className="auth-switch">
           Don't have an account?{" "}
-          <Link to="/register">Register</Link>
+          <Link to="/register">
+            Register
+          </Link>
         </div>
+
       </div>
     </div>
   );

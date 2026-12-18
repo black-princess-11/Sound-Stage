@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import {
   FaPlus,
@@ -13,11 +13,49 @@ import {
   FaCalendarAlt,
   FaCheckCircle,
   FaExclamationCircle,
+  FaRedo,
 } from "react-icons/fa";
 import "../css/projects.css";
 
-const API_URL =
-  process.env.REACT_APP_API_URL || "http://localhost:5000";
+const API_URL = (
+  process.env.REACT_APP_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
+
+// Project images based on music genre
+const projectImages = {
+  indie: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=900&q=85",
+  rock: "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=900&q=85",
+  pop: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=900&q=85",
+  electronic: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=900&q=85",
+  "hip hop": "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=900&q=85",
+  jazz: "https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?w=900&q=85",
+  classical: "https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=900&q=85",
+  acoustic: "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=900&q=85",
+  folk: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=900&q=85",
+  "r&b": "https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=900&q=85",
+  other: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=900&q=85",
+};
+
+const getProjectImage = (genre) => {
+  const key = (genre || "other").toLowerCase();
+  return projectImages[key] || projectImages.other;
+};
+
+// Safely get the ID of an owner/member
+const getUserId = (user) => {
+  if (!user) return "";
+  if (typeof user === "string") return user;
+  return String(user._id || user.id || "");
+};
+
+// Get current user from localStorage
+const getCurrentUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem("user") || "null");
+  } catch {
+    return null;
+  }
+};
 
 const Projects = () => {
   const [projects, setProjects] = useState([]);
@@ -26,6 +64,7 @@ const Projects = () => {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [sendingInvite, setSendingInvite] = useState(false);
+  const [loadingUsers, setLoadingUsers] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [message, setMessage] = useState("");
@@ -42,25 +81,17 @@ const Projects = () => {
   });
 
   const token = localStorage.getItem("token");
+  const currentUser = getCurrentUser();
+  const currentUserId = getUserId(currentUser);
 
-  let currentUser = null;
-
-  try {
-    currentUser = JSON.parse(localStorage.getItem("user") || "null");
-  } catch {
-    currentUser = null;
-  }
-
-  const currentUserId = currentUser?._id || currentUser?.id;
-
-  // Notification
+  // Show notification
   const showMessage = (text, type = "success") => {
     setMessage(text);
     setMessageType(type);
   };
 
   // Fetch projects
-  const fetchProjects = async () => {
+  const fetchProjects = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -68,28 +99,37 @@ const Projects = () => {
 
       const projectList = Array.isArray(response.data)
         ? response.data
-        : response.data.projects || [];
+        : response.data?.projects;
 
-      setProjects(projectList);
+      setProjects(Array.isArray(projectList) ? projectList : []);
+      setMessage("");
+      setMessageType("");
     } catch (error) {
       console.error("Fetch projects error:", error);
-      showMessage("Unable to load projects.", "error");
+
+      setProjects([]);
+
+      showMessage(
+        error.response?.data?.message || "Unable to load projects.",
+        "error"
+      );
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchProjects();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [fetchProjects]);
 
   // Handle form changes
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
   };
 
   // Create project
@@ -134,7 +174,7 @@ const Projects = () => {
       await fetchProjects();
 
       showMessage(
-        response.data.message || "Project created successfully!",
+        response.data?.message || "Project created successfully!",
         "success"
       );
     } catch (error) {
@@ -149,21 +189,33 @@ const Projects = () => {
     }
   };
 
-  // Fetch users
+  // Fetch users for invitations
   const fetchUsers = async () => {
     try {
+      setLoadingUsers(true);
+
       const response = await axios.get(`${API_URL}/api/users`);
 
       const userList = Array.isArray(response.data)
         ? response.data
-        : response.data.users || [];
+        : response.data?.users;
 
-      setUsers(userList);
-      return userList;
+      const validUsers = Array.isArray(userList) ? userList : [];
+
+      setUsers(validUsers);
+
+      return validUsers;
     } catch (error) {
       console.error("Fetch users error:", error);
-      showMessage("Unable to load musicians.", "error");
+
+      showMessage(
+        error.response?.data?.message || "Unable to load musicians.",
+        "error"
+      );
+
       return [];
+    } finally {
+      setLoadingUsers(false);
     }
   };
 
@@ -176,18 +228,30 @@ const Projects = () => {
 
     setSelectedProject(project);
     setSelectedUser("");
+    setUsers([]);
 
     await fetchUsers();
   };
 
+  // Close invitation modal
+  const closeInviteModal = () => {
+    if (sendingInvite) return;
+
+    setSelectedProject(null);
+    setSelectedUser("");
+  };
+
   // Send invitation
   const handleSendInvitation = async () => {
-    if (!selectedUser) {
-      showMessage("Please select a musician.", "error");
+    if (!token) {
+      showMessage("Please login to send invitations.", "error");
       return;
     }
 
-    if (!selectedProject) return;
+    if (!selectedProject || !selectedUser) {
+      showMessage("Please select a musician.", "error");
+      return;
+    }
 
     try {
       setSendingInvite(true);
@@ -206,9 +270,11 @@ const Projects = () => {
       setSelectedUser("");
 
       showMessage(
-        response.data.message || "Invitation sent successfully!",
+        response.data?.message || "Invitation sent successfully!",
         "success"
       );
+
+      await fetchProjects();
     } catch (error) {
       console.error("Send invitation error:", error);
 
@@ -222,29 +288,36 @@ const Projects = () => {
   };
 
   // Search projects
-  const filteredProjects = projects.filter((project) => {
-    const search = searchTerm.toLowerCase();
+  const filteredProjects = useMemo(() => {
+    const search = searchTerm.trim().toLowerCase();
 
-    return (
-      project.title?.toLowerCase().includes(search) ||
-      project.genre?.toLowerCase().includes(search) ||
-      project.description?.toLowerCase().includes(search) ||
-      project.owner?.name?.toLowerCase().includes(search) ||
-      project.owner?.username?.toLowerCase().includes(search)
-    );
-  });
+    return projects.filter((project) => {
+      const title = project.title || "";
+      const genre = project.genre || "";
+      const description = project.description || "";
+
+      const ownerName =
+        project.owner?.name ||
+        project.owner?.username ||
+        "";
+
+      return (
+        title.toLowerCase().includes(search) ||
+        genre.toLowerCase().includes(search) ||
+        description.toLowerCase().includes(search) ||
+        ownerName.toLowerCase().includes(search)
+      );
+    });
+  }, [projects, searchTerm]);
 
   // Check project owner
   const isProjectOwner = (project) => {
-    const ownerId =
-      project.owner?._id ||
-      project.owner?.id ||
-      project.owner;
+    const ownerId = getUserId(project.owner);
 
     return (
       currentUserId &&
       ownerId &&
-      String(ownerId) === String(currentUserId)
+      ownerId === currentUserId
     );
   };
 
@@ -252,19 +325,67 @@ const Projects = () => {
   const formatDate = (date) => {
     if (!date) return "Recently";
 
-    return new Date(date).toLocaleDateString("en-IN", {
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "Recently";
+    }
+
+    return parsedDate.toLocaleDateString("en-IN", {
       day: "numeric",
       month: "short",
       year: "numeric",
     });
   };
 
+  // Find users who can be invited
+  const availableUsers = useMemo(() => {
+    if (!selectedProject) return [];
+
+    const ownerId = getUserId(selectedProject.owner);
+
+    const members = Array.isArray(selectedProject.members)
+      ? selectedProject.members
+      : [];
+
+    const memberIds = members.map((member) =>
+      getUserId(member.user || member)
+    );
+
+    return users.filter((user) => {
+      const userId = getUserId(user);
+
+      return (
+        userId &&
+        userId !== ownerId &&
+        !memberIds.includes(userId) &&
+        userId !== currentUserId
+      );
+    });
+  }, [selectedProject, users, currentUserId]);
+
+  // Statistics
+  const totalCollaborators = projects.reduce(
+    (total, project) => {
+      const members = Array.isArray(project.members)
+        ? project.members.length
+        : 0;
+
+      return total + members;
+    },
+    0
+  );
+
+  const openProjects = projects.filter(
+    (project) => (project.status || "open").toLowerCase() === "open"
+  ).length;
+
   return (
     <main className="projects-page">
       <div className="projects-bg-glow projects-glow-one"></div>
       <div className="projects-bg-glow projects-glow-two"></div>
 
-      {/* Notification - fixed above page and modals */}
+      {/* NOTIFICATION */}
       {message && (
         <div
           className={`projects-alert ${messageType}`}
@@ -291,7 +412,7 @@ const Projects = () => {
         </div>
       )}
 
-      {/* Header */}
+      {/* HEADER */}
       <section className="projects-header">
         <div className="projects-heading-content">
           <span className="projects-eyebrow">
@@ -309,19 +430,31 @@ const Projects = () => {
         </div>
 
         <button
+          type="button"
           className="create-project-btn"
-          onClick={() => setShowCreateModal(true)}
+          onClick={() => {
+            if (!token) {
+              showMessage(
+                "Please login before creating a project.",
+                "error"
+              );
+              return;
+            }
+
+            setShowCreateModal(true);
+          }}
         >
           <FaPlus /> Create Project
         </button>
       </section>
 
-      {/* Statistics */}
+      {/* STATISTICS */}
       <section className="projects-stats">
         <div className="project-stat-card">
           <div className="project-stat-icon">
             <FaFolderOpen />
           </div>
+
           <div>
             <h3>{projects.length}</h3>
             <p>Total Projects</p>
@@ -332,14 +465,9 @@ const Projects = () => {
           <div className="project-stat-icon">
             <FaUsers />
           </div>
+
           <div>
-            <h3>
-              {projects.reduce(
-                (total, project) =>
-                  total + (project.members?.length || 0),
-                0
-              )}
-            </h3>
+            <h3>{totalCollaborators}</h3>
             <p>Collaborators</p>
           </div>
         </div>
@@ -348,66 +476,75 @@ const Projects = () => {
           <div className="project-stat-icon">
             <FaMusic />
           </div>
+
           <div>
-            <h3>
-              {
-                projects.filter(
-                  (project) => project.status === "open"
-                ).length
-              }
-            </h3>
+            <h3>{openProjects}</h3>
             <p>Open Projects</p>
           </div>
         </div>
       </section>
 
-      {/* Search */}
+      {/* SEARCH */}
       <section className="projects-toolbar">
         <div className="projects-search">
           <FaSearch />
 
           <input
-            type="text"
+            type="search"
             placeholder="Search projects, genres or creators..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
+            aria-label="Search projects"
           />
 
           {searchTerm && (
-            <button onClick={() => setSearchTerm("")}>
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              aria-label="Clear search"
+            >
               <FaTimes />
             </button>
           )}
         </div>
 
-        <span className="projects-result-count">
-          {filteredProjects.length} Projects Found
-        </span>
+        {!loading && (
+          <span className="projects-result-count">
+            {filteredProjects.length} Projects Found
+          </span>
+        )}
       </section>
 
-      {/* Project list */}
+      {/* PROJECT LIST */}
       <section className="projects-content">
         <div className="projects-section-title">
           <div>
             <span className="projects-eyebrow">
               EXPLORE THE COMMUNITY
             </span>
+
             <h2>Discover Projects</h2>
           </div>
         </div>
 
+        {/* LOADING */}
         {loading ? (
           <div className="projects-loading">
             <div className="projects-spinner"></div>
             <p>Loading amazing projects...</p>
           </div>
         ) : filteredProjects.length === 0 ? (
+          /* EMPTY STATE */
           <div className="projects-empty">
             <div className="projects-empty-icon">
               <FaMusic />
             </div>
 
-            <h3>No projects found</h3>
+            <h3>
+              {projects.length === 0
+                ? "No projects available yet"
+                : "No projects found"}
+            </h3>
 
             <p>
               {searchTerm
@@ -415,102 +552,146 @@ const Projects = () => {
                 : "Be the first to create a music collaboration project!"}
             </p>
 
-            {!searchTerm && (
+            {searchTerm ? (
               <button
+                type="button"
+                onClick={() => setSearchTerm("")}
+              >
+                Clear Search
+              </button>
+            ) : (
+              <button
+                type="button"
                 className="create-project-btn"
-                onClick={() => setShowCreateModal(true)}
+                onClick={() => {
+                  if (!token) {
+                    showMessage(
+                      "Please login before creating a project.",
+                      "error"
+                    );
+                    return;
+                  }
+
+                  setShowCreateModal(true);
+                }}
               >
                 <FaPlus /> Create First Project
               </button>
             )}
           </div>
         ) : (
+          /* PROJECT CARDS */
           <div className="projects-grid">
             {filteredProjects.map((project, index) => (
               <article
                 className="project-card"
-                key={project._id}
+                key={project._id || project.id || index}
                 style={{ animationDelay: `${index * 0.08}s` }}
               >
-                <div className="project-card-top">
-                  <div className="project-card-icon">
-                    <FaMusic />
-                  </div>
+                <div className="project-card-image">
+                  <img
+                    src={getProjectImage(project.genre)}
+                    alt={`${project.genre || "Music"} project`}
+                    loading="lazy"
+                  />
 
                   <span
-                    className={`project-status ${project.status || "open"}`}
+                    className={`project-status ${
+                      (project.status || "open").toLowerCase()
+                    }`}
                   >
                     {project.status || "open"}
                   </span>
-                </div>
 
-                <span className="project-genre">
-                  {project.genre}
-                </span>
-
-                <h3>{project.title}</h3>
-
-                <p className="project-description">
-                  {project.description ||
-                    "A new music collaboration project. Join and create something amazing."}
-                </p>
-
-                <div className="project-owner">
-                  <div className="project-owner-avatar">
-                    <FaUser />
-                  </div>
-
-                  <div>
-                    <span>Created by</span>
-                    <strong>
-                      {project.owner?.name ||
-                        project.owner?.username ||
-                        "Sound Stage Member"}
-                    </strong>
+                  <div className="project-image-overlay">
+                    <FaMusic />
+                    <span>{project.genre || "Music"}</span>
                   </div>
                 </div>
 
-                <div className="project-card-footer">
-                  <div>
-                    <FaUsers />
-                    <span>
-                      {project.members?.length || 0} Members
-                    </span>
+                <div className="project-card-body">
+                  <div className="project-card-top">
+                    <div className="project-card-icon">
+                      <FaMusic />
+                    </div>
                   </div>
 
-                  <div>
-                    <FaCalendarAlt />
-                    <span>{formatDate(project.createdAt)}</span>
+                  <span className="project-genre">
+                    {project.genre || "Music"}
+                  </span>
+
+                  <h3>{project.title || "Untitled Project"}</h3>
+
+                  <p className="project-description">
+                    {project.description ||
+                      "A new music collaboration project. Join and create something amazing."}
+                  </p>
+
+                  <div className="project-owner">
+                    <div className="project-owner-avatar">
+                      <FaUser />
+                    </div>
+
+                    <div>
+                      <span>Created by</span>
+
+                      <strong>
+                        {project.owner?.name ||
+                          project.owner?.username ||
+                          "Sound Stage Member"}
+                      </strong>
+                    </div>
                   </div>
+
+                  <div className="project-card-footer">
+                    <div>
+                      <FaUsers />
+                      <span>
+                        {Array.isArray(project.members)
+                          ? project.members.length
+                          : 0} Members
+                      </span>
+                    </div>
+
+                    <div>
+                      <FaCalendarAlt />
+                      <span>{formatDate(project.createdAt)}</span>
+                    </div>
+                  </div>
+
+                  {isProjectOwner(project) && (
+                    <button
+                      type="button"
+                      className="invite-collaborators-btn"
+                      onClick={() => openInviteModal(project)}
+                    >
+                      <FaUsers /> Invite Collaborators
+                    </button>
+                  )}
                 </div>
-
-                {isProjectOwner(project) && (
-                  <button
-                    className="invite-collaborators-btn"
-                    onClick={() => openInviteModal(project)}
-                  >
-                    <FaUsers /> Invite Collaborators
-                  </button>
-                )}
               </article>
             ))}
           </div>
         )}
       </section>
 
-      {/* Create Project Modal */}
+      {/* CREATE PROJECT MODAL */}
       {showCreateModal && (
         <div
           className="project-modal-overlay"
-          onClick={() => setShowCreateModal(false)}
+          onClick={() => {
+            if (!creating) setShowCreateModal(false);
+          }}
         >
           <div
             className="project-modal"
             onClick={(e) => e.stopPropagation()}
           >
             <button
+              type="button"
               className="project-modal-close"
               onClick={() => setShowCreateModal(false)}
+              disabled={creating}
               aria-label="Close modal"
             >
               <FaTimes />
@@ -521,6 +702,7 @@ const Projects = () => {
             </div>
 
             <span className="projects-eyebrow">START CREATING</span>
+
             <h2>Create New Project</h2>
 
             <p className="project-modal-subtitle">
@@ -528,18 +710,23 @@ const Projects = () => {
             </p>
 
             <form onSubmit={handleCreateProject}>
-              <label>Project Title *</label>
+              <label htmlFor="project-title">Project Title *</label>
+
               <input
+                id="project-title"
                 type="text"
                 name="title"
                 placeholder="e.g. Dreamy Indie Album"
                 value={formData.title}
                 onChange={handleChange}
+                maxLength={100}
                 required
               />
 
-              <label>Music Genre *</label>
+              <label htmlFor="project-genre">Music Genre *</label>
+
               <select
+                id="project-genre"
                 name="genre"
                 value={formData.genre}
                 onChange={handleChange}
@@ -559,13 +746,18 @@ const Projects = () => {
                 <option value="Other">Other</option>
               </select>
 
-              <label>Project Description</label>
+              <label htmlFor="project-description">
+                Project Description
+              </label>
+
               <textarea
+                id="project-description"
                 name="description"
                 placeholder="Tell musicians about your idea, goals and the collaborators you need..."
                 rows="4"
                 value={formData.description}
                 onChange={handleChange}
+                maxLength={1000}
               />
 
               <button
@@ -581,19 +773,21 @@ const Projects = () => {
         </div>
       )}
 
-      {/* Invite Collaborators Modal */}
+      {/* INVITE COLLABORATORS MODAL */}
       {selectedProject && (
         <div
           className="project-modal-overlay"
-          onClick={() => setSelectedProject(null)}
+          onClick={closeInviteModal}
         >
           <div
             className="project-modal invite-modal"
             onClick={(e) => e.stopPropagation()}
           >
             <button
+              type="button"
               className="project-modal-close"
-              onClick={() => setSelectedProject(null)}
+              onClick={closeInviteModal}
+              disabled={sendingInvite}
               aria-label="Close modal"
             >
               <FaTimes />
@@ -604,6 +798,7 @@ const Projects = () => {
             </div>
 
             <span className="projects-eyebrow">BUILD YOUR TEAM</span>
+
             <h2>Invite Collaborators</h2>
 
             <p className="project-modal-subtitle">
@@ -611,47 +806,49 @@ const Projects = () => {
               <strong>{selectedProject.title}</strong>.
             </p>
 
-            <label>Select Musician</label>
+            <label htmlFor="invite-user">Select Musician</label>
 
-            <select
-              value={selectedUser}
-              onChange={(e) => setSelectedUser(e.target.value)}
-            >
-              <option value="">Choose a musician</option>
+            {loadingUsers ? (
+              <p>Loading musicians...</p>
+            ) : (
+              <select
+                id="invite-user"
+                value={selectedUser}
+                onChange={(e) => setSelectedUser(e.target.value)}
+              >
+                <option value="">Choose a musician</option>
 
-              {users
-                .filter((user) => {
-                  const userId = String(user._id || user.id);
-
-                  const ownerId = String(
-                    selectedProject.owner?._id ||
-                      selectedProject.owner?.id ||
-                      selectedProject.owner
-                  );
-
-                  const alreadyMember = selectedProject.members?.some(
-                    (member) =>
-                      String(member.user?._id || member.user) === userId
-                  );
-
-                  return userId !== ownerId && !alreadyMember;
-                })
-                .map((user) => (
+                {availableUsers.map((user) => (
                   <option
-                    key={user._id || user.id}
-                    value={user._id || user.id}
+                    key={getUserId(user)}
+                    value={getUserId(user)}
                   >
-                    {user.name} (@{user.username}) - {user.role}
+                    {user.name || "Creator"}
+                    {user.username ? ` (@${user.username})` : ""}
+                    {user.role ? ` - ${user.role}` : ""}
                   </option>
                 ))}
-            </select>
+              </select>
+            )}
+
+            {!loadingUsers && availableUsers.length === 0 && (
+              <p className="project-no-users">
+                No available musicians to invite right now.
+              </p>
+            )}
 
             <button
+              type="button"
               className="publish-project-btn"
               onClick={handleSendInvitation}
-              disabled={sendingInvite || !selectedUser}
+              disabled={
+                sendingInvite ||
+                loadingUsers ||
+                !selectedUser
+              }
             >
               <FaPaperPlane />
+
               {sendingInvite
                 ? "Sending Invitation..."
                 : "Send Invitation"}

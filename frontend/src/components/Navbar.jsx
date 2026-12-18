@@ -4,12 +4,13 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import "../css/navbar.css";
 
-const API_URL =
-  process.env.REACT_APP_API_URL || "http://localhost:5000";
+const API_URL = (
+  process.env.REACT_APP_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
 
 const getStoredUser = () => {
   try {
-    return JSON.parse(localStorage.getItem("user")) || null;
+    return JSON.parse(localStorage.getItem("user") || "null");
   } catch {
     return null;
   }
@@ -23,9 +24,11 @@ const Navbar = () => {
   const [user, setUser] = useState(getStoredUser);
   const [imageFailed, setImageFailed] = useState(false);
 
-  const token = localStorage.getItem("token");
-  const isLoggedIn = Boolean(token && user);
+  const isLoggedIn = Boolean(
+    localStorage.getItem("token") && user
+  );
 
+  // Update user information after profile changes
   useEffect(() => {
     const updateUser = () => {
       setUser(getStoredUser());
@@ -41,29 +44,37 @@ const Navbar = () => {
     };
   }, []);
 
+  // Profile image
   const profileImage = user?.profileImage
     ? user.profileImage.startsWith("http")
       ? user.profileImage
-      : `${API_URL}${user.profileImage}`
+      : `${API_URL}${user.profileImage.startsWith("/") ? "" : "/"}${user.profileImage}`
     : "";
 
+  const closeMenu = () => {
+    setMenuOpen(false);
+  };
+
+  // Logout
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
 
     setUser(null);
-    setMenuOpen(false);
+    setImageFailed(false);
+    closeMenu();
 
-    navigate("/login");
+    window.dispatchEvent(new Event("authChanged"));
+
+    navigate("/login", { replace: true });
   };
 
-  const closeMenu = () => setMenuOpen(false);
-
-  const navLinks = [
-    { name: "Home", path: "/home" },
-    { name: "Explore", path: "/explore" },
-    { name: "Collaborators", path: "/collaborators" },
-    { name: "Projects", path: "/projects" },
+  // Logged-in user navigation
+  const userLinks = [
+    { name: "Dashboard", path: "/home", end: true },
+    { name: "Explore Demos", path: "/user/explore" },
+    { name: "Collaborators", path: "/user/collaborators" },
+    { name: "Projects", path: "/user/projects" },
     { name: "Messages", path: "/messages" },
     { name: "Invitations", path: "/invitations" },
   ];
@@ -85,30 +96,34 @@ const Navbar = () => {
 
         {/* MOBILE MENU BUTTON */}
         <button
-          className={`ss-mobile-toggle ${
-            menuOpen ? "menu-active" : ""
-          }`}
+          className={`ss-mobile-toggle ${menuOpen ? "menu-active" : ""}`}
           type="button"
-          onClick={() => setMenuOpen(!menuOpen)}
+          onClick={() => setMenuOpen((previous) => !previous)}
           aria-label="Toggle navigation"
           aria-expanded={menuOpen}
+          aria-controls="ss-user-navigation"
         >
           <span></span>
           <span></span>
           <span></span>
         </button>
 
-        {/* NAVIGATION */}
-        <div className={`ss-nav-content ${menuOpen ? "show" : ""}`}>
+        {/* NAVIGATION CONTENT */}
+        <div
+          id="ss-user-navigation"
+          className={`ss-nav-content ${menuOpen ? "show" : ""}`}
+        >
 
+          {/* USER LINKS */}
           <ul className="ss-nav-links">
-            {navLinks.map((link, index) => (
+            {userLinks.map((link, index) => (
               <li
                 key={link.path}
                 style={{ "--link-index": index }}
               >
                 <NavLink
                   to={link.path}
+                  end={link.end}
                   className={({ isActive }) =>
                     `ss-nav-link ${isActive ? "active" : ""}`
                   }
@@ -144,61 +159,46 @@ const Navbar = () => {
               </span>
             </button>
 
-            {isLoggedIn ? (
-              <>
-                <Link
-                  to="/upload-demo"
-                  className="ss-upload-btn"
-                  onClick={closeMenu}
-                >
-                  <span>Upload Demo</span>
-                </Link>
+            {/* UPLOAD DEMO */}
+            <Link
+              to="/upload-demo"
+              className="ss-upload-btn"
+              onClick={closeMenu}
+            >
+              Upload Demo
+            </Link>
 
-                <Link
-                  to="/profile"
-                  className="ss-profile-btn"
-                  onClick={closeMenu}
-                  aria-label="Open profile"
-                  title="Profile"
-                >
-                  {profileImage && !imageFailed ? (
-                    <img
-                      src={profileImage}
-                      alt="Profile"
-                      className="ss-navbar-avatar"
-                      onError={() => setImageFailed(true)}
-                    />
-                  ) : (
-                    <span className="ss-navbar-avatar-placeholder"></span>
-                  )}
-                </Link>
+            {/* PROFILE */}
+            <Link
+              to="/profile"
+              className="ss-profile-btn"
+              onClick={closeMenu}
+              aria-label="Open profile"
+              title="Profile"
+            >
+              {profileImage && !imageFailed ? (
+                <img
+                  src={profileImage}
+                  alt="User profile"
+                  className="ss-navbar-avatar"
+                  onError={() => setImageFailed(true)}
+                />
+              ) : (
+                <span className="ss-navbar-avatar-placeholder">
+                  {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                </span>
+              )}
+            </Link>
 
-                <button
-                  className="ss-logout-btn"
-                  onClick={handleLogout}
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="ss-login-btn"
-                  onClick={closeMenu}
-                >
-                  Login
-                </Link>
+            {/* LOGOUT */}
+            <button
+              type="button"
+              className="ss-logout-btn"
+              onClick={handleLogout}
+            >
+              Logout
+            </button>
 
-                <Link
-                  to="/register"
-                  className="ss-register-btn"
-                  onClick={closeMenu}
-                >
-                  Get Started
-                </Link>
-              </>
-            )}
           </div>
         </div>
       </div>

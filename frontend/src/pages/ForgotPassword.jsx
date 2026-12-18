@@ -2,7 +2,13 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import { FaMusic, FaEnvelope, FaArrowLeft } from "react-icons/fa";
+
+import {
+  FaMusic,
+  FaEnvelope,
+  FaArrowLeft,
+} from "react-icons/fa";
+
 import "../css/auth.css";
 
 const ForgotPassword = () => {
@@ -21,13 +27,16 @@ const ForgotPassword = () => {
     try {
       const response = await axios.post(
         "http://localhost:5000/api/auth/forgot-password",
-        { email }
+        {
+          email: email.trim().toLowerCase(),
+        }
       );
 
       setMessage(
         response.data.message ||
           "If an account exists, password reset instructions will be sent."
       );
+
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -41,22 +50,38 @@ const ForgotPassword = () => {
   return (
     <div className="auth-page">
       <div className="auth-card">
+
         <div className="auth-brand">
           <FaMusic />
           <span>Sound Stage</span>
         </div>
 
         <h2>Forgot Password?</h2>
-        <p>Enter your registered email to receive a password reset link.</p>
 
-        {message && <div className="auth-success">{message}</div>}
-        {error && <div className="auth-error">{error}</div>}
+        <p>
+          Don't worry! Enter your registered email
+          to receive a password reset link.
+        </p>
+
+        {message && (
+          <div className="auth-success">
+            {message}
+          </div>
+        )}
+
+        {error && (
+          <div className="auth-error">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
+
           <label>Email Address</label>
 
           <div className="auth-input">
             <FaEnvelope />
+
             <input
               type="email"
               placeholder="your@email.com"
@@ -69,6 +94,7 @@ const ForgotPassword = () => {
           <button type="submit" disabled={loading}>
             {loading ? "Sending..." : "Send Reset Link"}
           </button>
+
         </form>
 
         <div className="auth-switch">
@@ -76,6 +102,7 @@ const ForgotPassword = () => {
             <FaArrowLeft /> Back to Login
           </Link>
         </div>
+
       </div>
     </div>
   );

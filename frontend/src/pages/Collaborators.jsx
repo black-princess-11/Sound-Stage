@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import {
   FaSearch,
@@ -7,12 +7,15 @@ import {
   FaUser,
   FaGuitar,
   FaMicrophone,
+  FaTimes,
+  FaRedo,
 } from "react-icons/fa";
 import { MdGroups } from "react-icons/md";
 import "../css/collaborators.css";
 
-const API_URL =
-  process.env.REACT_APP_API_URL || "http://localhost:5000";
+const API_URL = (
+  process.env.REACT_APP_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
 
 function Collaborators() {
   const [musicians, setMusicians] = useState([]);
@@ -21,68 +24,96 @@ function Collaborators() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    fetchMusicians();
-  }, []);
-
-  const fetchMusicians = async () => {
+  // Fetch community members
+  const fetchMusicians = useCallback(async () => {
     try {
       setLoading(true);
+      setError("");
 
       const response = await axios.get(`${API_URL}/api/users`);
 
-      setMusicians(response.data.users || []);
-      setError("");
+      const userList = Array.isArray(response.data)
+        ? response.data
+        : response.data?.users;
+
+      setMusicians(Array.isArray(userList) ? userList : []);
     } catch (err) {
+      console.error("Collaborators error:", err);
+
       setError(
         err.response?.data?.message ||
-        "Unable to load musicians. Please try again."
+          "Unable to load musicians. Please try again."
       );
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const roles = [
-    "All",
-    "musician",
-    "producer",
-    "artist",
-  ];
+  useEffect(() => {
+    fetchMusicians();
+  }, [fetchMusicians]);
 
-  const filteredMusicians = musicians.filter((person) => {
-    const name = person.name || "";
-    const username = person.username || "";
-    const bio = person.bio || "";
+  const roles = ["All", "musician", "producer", "artist"];
 
-    const matchesSearch =
-      name.toLowerCase().includes(search.toLowerCase()) ||
-      username.toLowerCase().includes(search.toLowerCase()) ||
-      bio.toLowerCase().includes(search.toLowerCase());
+  // Search and filter creators
+  const filteredMusicians = useMemo(() => {
+    const searchText = search.trim().toLowerCase();
 
-    const matchesRole =
-      selectedRole === "All" ||
-      person.role === selectedRole;
+    return musicians.filter((person) => {
+      const name = person.name || "";
+      const username = person.username || "";
+      const bio = person.bio || "";
+      const role = person.role || "musician";
 
-    return matchesSearch && matchesRole;
-  });
+      const genres = Array.isArray(person.genres)
+        ? person.genres.join(" ")
+        : "";
 
+      const matchesSearch =
+        name.toLowerCase().includes(searchText) ||
+        username.toLowerCase().includes(searchText) ||
+        bio.toLowerCase().includes(searchText) ||
+        genres.toLowerCase().includes(searchText);
+
+      const matchesRole =
+        selectedRole === "All" ||
+        role.toLowerCase() === selectedRole.toLowerCase();
+
+      return matchesSearch && matchesRole;
+    });
+  }, [musicians, search, selectedRole]);
+
+  // Convert profile image paths into URLs
   const getImageUrl = (image) => {
-    if (!image) return "";
+    if (!image || typeof image !== "string") return "";
 
-    if (image.startsWith("http")) return image;
+    if (/^https?:\/\//i.test(image)) {
+      return image;
+    }
 
-    return `${API_URL}${image.startsWith("/") ? "" : "/"}${image}`;
+    return `${API_URL}/${image.replace(/^\/+/, "")}`;
   };
 
+  // Get creator initials
   const getInitial = (name) => {
-    return name?.charAt(0)?.toUpperCase() || "M";
+    return (
+      name
+        ?.trim()
+        ?.charAt(0)
+        ?.toUpperCase() || "M"
+    );
+  };
+
+  // Clear search and role filters
+  const clearFilters = () => {
+    setSearch("");
+    setSelectedRole("All");
   };
 
   return (
     <section className="collaborators-page">
 
-      {/* Hero Section */}
+      {/* HERO SECTION */}
       <div className="collab-hero">
         <span className="collab-label">
           <MdGroups /> CREATIVE CONNECTIONS
@@ -102,47 +133,69 @@ function Collaborators() {
           <FaSearch />
 
           <input
-            type="text"
-            placeholder="Search musicians, usernames..."
+            type="search"
+            placeholder="Search musicians, usernames or genres..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search creators"
           />
+
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label="Clear search"
+            >
+              <FaTimes />
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Main Content */}
+      {/* MAIN CONTENT */}
       <div className="collab-container">
 
         <div className="collab-heading">
           <div>
             <h2>Discover Creators</h2>
-            <p>Meet talented people in the Sound Stage community.</p>
+            <p>
+              Meet talented people in the Sound Stage community.
+            </p>
           </div>
 
-          <div className="collab-count">
-            <FaUser />
-            {filteredMusicians.length} Creators
+          {!loading && !error && (
+            <div className="collab-count">
+              <FaUser />
+              {filteredMusicians.length}{" "}
+              {filteredMusicians.length === 1
+                ? "Creator"
+                : "Creators"}
+            </div>
+          )}
+        </div>
+
+        {/* ROLE FILTERS */}
+        {!loading && !error && musicians.length > 0 && (
+          <div className="collab-filters">
+            {roles.map((role) => (
+              <button
+                type="button"
+                key={role}
+                className={
+                  selectedRole === role ? "active" : ""
+                }
+                onClick={() => setSelectedRole(role)}
+                aria-pressed={selectedRole === role}
+              >
+                {role === "All"
+                  ? "All Creators"
+                  : role.charAt(0).toUpperCase() + role.slice(1)}
+              </button>
+            ))}
           </div>
-        </div>
+        )}
 
-        {/* Role Filters */}
-        <div className="collab-filters">
-          {roles.map((role) => (
-            <button
-              key={role}
-              className={
-                selectedRole === role ? "active" : ""
-              }
-              onClick={() => setSelectedRole(role)}
-            >
-              {role === "All"
-                ? "All Creators"
-                : role.charAt(0).toUpperCase() + role.slice(1)}
-            </button>
-          ))}
-        </div>
-
-        {/* Loading */}
+        {/* LOADING */}
         {loading && (
           <div className="collab-status">
             <div className="collab-spinner"></div>
@@ -150,85 +203,121 @@ function Collaborators() {
           </div>
         )}
 
-        {/* Error */}
+        {/* ERROR */}
         {!loading && error && (
           <div className="collab-status">
             <p>{error}</p>
-            <button onClick={fetchMusicians}>Try Again</button>
+
+            <button type="button" onClick={fetchMusicians}>
+              <FaRedo /> Try Again
+            </button>
           </div>
         )}
 
-        {/* Musician Cards */}
+        {/* CREATOR CARDS */}
         {!loading && !error && filteredMusicians.length > 0 && (
           <div className="collab-grid">
-            {filteredMusicians.map((person) => (
-              <article
-                className="collab-card"
-                key={person._id}
-              >
-                <div className="collab-card-top">
-                  <div className="collab-avatar">
-                    {person.profileImage ? (
-                      <img
-                        src={getImageUrl(person.profileImage)}
-                        alt={person.name}
-                      />
-                    ) : (
-                      <span>{getInitial(person.name)}</span>
-                    )}
+            {filteredMusicians.map((person) => {
+              const name = person.name || "Sound Stage Creator";
+              const role = person.role || "musician";
+
+              const genres = Array.isArray(person.genres)
+                ? person.genres.filter(Boolean)
+                : [];
+
+              return (
+                <article
+                  className="collab-card"
+                  key={person._id || person.username}
+                >
+                  <div className="collab-card-top">
+                    <div className="collab-avatar">
+                      {person.profileImage ? (
+                        <img
+                          src={getImageUrl(person.profileImage)}
+                          alt={`${name} profile`}
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
+                      ) : (
+                        <span>{getInitial(name)}</span>
+                      )}
+                    </div>
+
+                    <span className="collab-role">
+                      {role}
+                    </span>
                   </div>
 
-                  <span className="collab-role">
-                    {person.role || "musician"}
-                  </span>
-                </div>
+                  <div className="collab-card-info">
+                    <h3>{name}</h3>
 
-                <div className="collab-card-info">
-                  <h3>{person.name}</h3>
-                  <span className="collab-username">
-                    @{person.username}
-                  </span>
-
-                  <p className="collab-bio">
-                    {person.bio || "Music lover and creative collaborator."}
-                  </p>
-
-                  <div className="collab-genres">
-                    {(person.genres || []).length > 0 ? (
-                      person.genres.map((genre) => (
-                        <span key={genre}>{genre}</span>
-                      ))
-                    ) : (
-                      <span>Music</span>
+                    {person.username && (
+                      <span className="collab-username">
+                        @{person.username}
+                      </span>
                     )}
+
+                    <p className="collab-bio">
+                      {person.bio ||
+                        "Music lover and creative collaborator."}
+                    </p>
+
+                    <div className="collab-genres">
+                      {genres.length > 0 ? (
+                        genres.map((genre, index) => (
+                          <span key={`${genre}-${index}`}>
+                            {genre}
+                          </span>
+                        ))
+                      ) : (
+                        <span>Music</span>
+                      )}
+                    </div>
                   </div>
-                </div>
 
-                <div className="collab-card-footer">
-                  <span>
-                    {person.role === "producer" ? (
-                      <FaGuitar />
-                    ) : person.role === "artist" ? (
-                      <FaMicrophone />
-                    ) : (
-                      <FaMusic />
-                    )}
-                    Sound Stage Creator
-                  </span>
-                </div>
-              </article>
-            ))}
+                  <div className="collab-card-footer">
+                    <span>
+                      {role.toLowerCase() === "producer" ? (
+                        <FaGuitar />
+                      ) : role.toLowerCase() === "artist" ? (
+                        <FaMicrophone />
+                      ) : (
+                        <FaMusic />
+                      )}
+                      Sound Stage Creator
+                    </span>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
 
-        {/* Empty State */}
+        {/* EMPTY STATE */}
         {!loading && !error && filteredMusicians.length === 0 && (
           <div className="collab-empty">
             <FaMusic />
-            <h3>No creators found</h3>
+
+            <h3>
+              {musicians.length === 0
+                ? "No creators available yet"
+                : "No creators found"}
+            </h3>
+
             <p>
-              Try another name, username or creator category.
+              {musicians.length === 0
+                ? "Be among the first creators to join Sound Stage."
+                : "Try another name, username, genre or creator category."}
             </p>
+
+            {(search || selectedRole !== "All") && (
+              <button type="button" onClick={clearFilters}>
+                Clear Filters
+              </button>
+            )}
           </div>
         )}
 

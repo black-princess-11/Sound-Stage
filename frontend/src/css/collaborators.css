@@ -6,6 +6,7 @@
 .collaborators-page {
   min-height: 100vh;
   padding-bottom: 90px;
+  overflow: hidden;
   background:
     radial-gradient(circle at 10% 10%, rgba(139, 92, 246, 0.13), transparent 30%),
     radial-gradient(circle at 90% 50%, rgba(236, 72, 153, 0.09), transparent 30%),
@@ -16,8 +17,8 @@
 
 .collab-hero {
   text-align: center;
-  padding: 85px 20px 65px;
-  animation: collabFade 0.7s ease;
+  padding: 125px 20px 65px;
+  animation: collabHeroEnter 0.8s ease both;
 }
 
 .collab-label {
@@ -28,6 +29,7 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 3px;
+  animation: collabFadeUp 0.7s 0.1s ease both;
 }
 
 .collab-hero h1 {
@@ -35,6 +37,7 @@
   font-size: clamp(2.4rem, 6vw, 4rem);
   font-weight: 800;
   margin: 20px 0;
+  animation: collabFadeUp 0.7s 0.2s ease both;
 }
 
 .collab-hero h1 span {
@@ -49,6 +52,7 @@
   margin: 0 auto 30px;
   color: var(--muted);
   line-height: 1.8;
+  animation: collabFadeUp 0.7s 0.3s ease both;
 }
 
 /* SEARCH */
@@ -66,21 +70,35 @@
   border-radius: 15px;
   color: #a855f7;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
-  transition: 0.3s;
+  transition: 0.3s ease;
+  animation: collabFadeUp 0.7s 0.4s ease both;
 }
 
 .collab-search:focus-within {
   border-color: #a855f7;
   box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.1);
+  transform: translateY(-3px);
 }
 
 .collab-search input {
   width: 100%;
+  min-width: 0;
   border: none;
   outline: none;
+  box-shadow: none;
   background: transparent;
   color: var(--ink);
   font-size: 15px;
+}
+
+.collab-search input:focus,
+.collab-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.collab-search input::placeholder {
+  color: var(--muted);
 }
 
 /* CONTAINER */
@@ -98,6 +116,7 @@
   gap: 20px;
   flex-wrap: wrap;
   margin-bottom: 28px;
+  animation: collabFadeUp 0.7s 0.2s ease both;
 }
 
 .collab-heading h2 {
@@ -122,6 +141,11 @@
   border-radius: 30px;
   font-size: 14px;
   font-weight: 700;
+  transition: transform 0.3s ease;
+}
+
+.collab-count:hover {
+  transform: scale(1.05);
 }
 
 /* FILTERS */
@@ -131,6 +155,7 @@
   gap: 10px;
   flex-wrap: wrap;
   margin-bottom: 35px;
+  animation: collabFadeUp 0.7s 0.3s ease both;
 }
 
 .collab-filters button {
@@ -141,7 +166,7 @@
   color: var(--muted);
   font-weight: 600;
   cursor: pointer;
-  transition: 0.3s;
+  transition: all 0.3s ease;
 }
 
 .collab-filters button:hover,
@@ -149,7 +174,8 @@
   background: linear-gradient(90deg, #9333ea, #ec4899);
   color: white;
   border-color: transparent;
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow: 0 7px 18px rgba(147, 51, 234, 0.18);
 }
 
 /* GRID */
@@ -163,16 +189,32 @@
 /* CARD */
 
 .collab-card {
+  min-width: 0;
   padding: 25px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 22px;
-  transition: 0.35s ease;
-  animation: collabFade 0.6s ease both;
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+  animation: collabCardEnter 0.65s ease both;
+}
+
+.collab-card:nth-child(3n + 1) {
+  animation-delay: 0.1s;
+}
+
+.collab-card:nth-child(3n + 2) {
+  animation-delay: 0.2s;
+}
+
+.collab-card:nth-child(3n + 3) {
+  animation-delay: 0.3s;
 }
 
 .collab-card:hover {
-  transform: translateY(-8px);
+  transform: translateY(-9px);
   border-color: rgba(168, 85, 247, 0.5);
   box-shadow: 0 18px 40px rgba(147, 51, 234, 0.13);
 }
@@ -183,12 +225,14 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 22px;
 }
 
 .collab-avatar {
   width: 85px;
   height: 85px;
+  flex-shrink: 0;
   border-radius: 50%;
   overflow: hidden;
   display: flex;
@@ -199,12 +243,22 @@
   font-size: 32px;
   font-weight: 800;
   border: 4px solid rgba(168, 85, 247, 0.15);
+  transition: transform 0.35s ease;
+}
+
+.collab-card:hover .collab-avatar {
+  transform: scale(1.08) rotate(-4deg);
 }
 
 .collab-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.collab-card:hover .collab-avatar img {
+  transform: scale(1.12);
 }
 
 .collab-role {
@@ -215,6 +269,11 @@
   font-size: 12px;
   font-weight: 700;
   text-transform: capitalize;
+  transition: transform 0.3s ease;
+}
+
+.collab-card:hover .collab-role {
+  transform: translateY(-3px);
 }
 
 /* CARD INFO */
@@ -231,6 +290,7 @@
   color: #a855f7;
   font-size: 14px;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .collab-bio {
@@ -259,6 +319,14 @@
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.collab-genres span:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(90deg, #9333ea, #ec4899);
+  color: white;
+  border-color: transparent;
 }
 
 /* FOOTER */
@@ -287,6 +355,7 @@
   text-align: center;
   padding: 70px 20px;
   color: var(--muted);
+  animation: collabFadeUp 0.5s ease both;
 }
 
 .collab-spinner {
@@ -306,6 +375,11 @@
   color: white;
   background: linear-gradient(90deg, #9333ea, #ec4899);
   cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.collab-status button:hover {
+  transform: translateY(-3px);
 }
 
 /* EMPTY */
@@ -314,12 +388,14 @@
   text-align: center;
   padding: 80px 20px;
   color: var(--muted);
+  animation: collabFadeUp 0.6s ease both;
 }
 
 .collab-empty svg {
   color: #a855f7;
   font-size: 55px;
   margin-bottom: 18px;
+  animation: collabMusicFloat 3s ease-in-out infinite;
 }
 
 .collab-empty h3 {
@@ -327,17 +403,40 @@
   font-weight: 800;
 }
 
-/* ANIMATIONS */
+/* =================================
+   ANIMATIONS
+================================= */
 
-@keyframes collabFade {
+@keyframes collabHeroEnter {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes collabFadeUp {
   from {
     opacity: 0;
     transform: translateY(20px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes collabCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(35px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -347,17 +446,49 @@
   }
 }
 
-/* RESPONSIVE */
+@keyframes collabMusicFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+/* =================================
+   TABLET
+================================= */
 
 @media (max-width: 992px) {
   .collab-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .collab-hero {
+    padding-top: 115px;
+  }
 }
+
+/* =================================
+   MOBILE
+================================= */
 
 @media (max-width: 576px) {
   .collab-hero {
-    padding: 55px 18px 45px;
+    padding: 115px 18px 45px;
+  }
+
+  .collab-hero h1 {
+    font-size: 2.5rem;
+  }
+
+  .collab-hero p {
+    font-size: 14px;
+  }
+
+  .collab-search {
+    height: 54px;
+    padding: 0 15px;
   }
 
   .collab-container {
@@ -366,10 +497,19 @@
 
   .collab-grid {
     grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .collab-heading {
+    align-items: flex-start;
   }
 
   .collab-heading h2 {
     font-size: 23px;
+  }
+
+  .collab-heading p {
+    font-size: 13px;
   }
 
   .collab-card {
@@ -379,5 +519,72 @@
   .collab-label {
     font-size: 10px;
     letter-spacing: 2px;
+  }
+
+  .collab-filters {
+    gap: 8px;
+  }
+
+  .collab-filters button {
+    padding: 9px 14px;
+    font-size: 12px;
+  }
+}
+
+/* =================================
+   TOUCH DEVICES
+================================= */
+
+@media (hover: none) {
+  .collab-card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .collab-card:active {
+    transform: scale(0.985);
+  }
+
+  .collab-filters button:hover {
+    transform: none;
+  }
+
+  .collab-filters button:active {
+    transform: scale(0.96);
+  }
+
+  .collab-genres span:hover {
+    transform: none;
+  }
+}
+
+/* =================================
+   NIGHT MODE
+================================= */
+
+[data-theme="dark"] .collaborators-page,
+.dark-theme .collaborators-page {
+  background:
+    radial-gradient(circle at 10% 10%, rgba(139, 92, 246, 0.13), transparent 30%),
+    radial-gradient(circle at 90% 50%, rgba(236, 72, 153, 0.09), transparent 30%),
+    var(--bg);
+}
+
+/* =================================
+   ACCESSIBILITY
+================================= */
+
+.collaborators-page button:focus-visible {
+  outline: 3px solid rgba(168, 85, 247, 0.5);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collaborators-page *,
+  .collaborators-page *::before,
+  .collaborators-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

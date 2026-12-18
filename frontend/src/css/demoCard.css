@@ -1,36 +1,53 @@
 
+/* =========================================
+   SOUND STAGE - DEMO CARD
+   Modern Design | Light + Dark Mode
+========================================= */
+
 .demo-card {
-  background: #151222;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 18px;
-  overflow: hidden;
-  transition: transform 0.35s ease, border-color 0.35s ease,
-    box-shadow 0.35s ease;
-  height: 100%;
   position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
 }
 
 .demo-card:hover {
-  transform: translateY(-9px);
-  border-color: rgba(168, 85, 247, 0.55);
-  box-shadow: 0 18px 40px rgba(139, 92, 246, 0.15);
+  transform: translateY(-7px);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
 }
+
+/* =========================================
+   COVER IMAGE
+========================================= */
 
 .demo-cover {
-  height: 220px;
   position: relative;
+  width: 100%;
+  height: 210px;
   overflow: hidden;
+  background: var(--bg-secondary);
 }
 
-.demo-cover img {
+.demo-cover > img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 20%;
   transition: transform 0.6s ease;
 }
 
-.demo-card:hover .demo-cover img {
-  transform: scale(1.09);
+.demo-card:hover .demo-cover > img {
+  transform: scale(1.07);
 }
 
 .demo-cover-overlay {
@@ -38,144 +55,470 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.15),
-    rgba(0, 0, 0, 0.5)
+    rgba(0, 0, 0, 0.08) 0%,
+    transparent 40%,
+    rgba(0, 0, 0, 0.55) 100%
   );
+  pointer-events: none;
 }
+
+/* =========================================
+   PLAY BUTTON
+========================================= */
 
 .demo-play-btn {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
-  width: 57px;
-  height: 57px;
-  border: none;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #8b5cf6, #ec4899);
-  color: white;
-  font-size: 19px;
+  z-index: 3;
+  width: 55px;
+  height: 55px;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  color: #ffffff;
+  background: linear-gradient(120deg, #7657c8, #e47b68);
+  box-shadow: 0 7px 22px rgba(0, 0, 0, 0.28);
   cursor: pointer;
-  box-shadow: 0 5px 25px rgba(139, 92, 246, 0.5);
-  transition: 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    opacity 0.3s ease;
+}
+
+.demo-play-btn svg {
+  margin-left: 3px;
+  font-size: 17px;
 }
 
 .demo-play-btn:hover:not(:disabled) {
-  transform: translate(-50%, -50%) scale(1.13);
+  transform: translate(-50%, -50%) scale(1.14);
+  box-shadow: 0 9px 27px rgba(118, 87, 200, 0.5);
 }
 
 .demo-play-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
-.demo-play-btn.playing {
-  animation: demoPulse 1.5s infinite;
-}
-
-@keyframes demoPulse {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.5);
-  }
-  50% {
-    box-shadow: 0 0 0 13px rgba(168, 85, 247, 0);
-  }
-}
+/* =========================================
+   GENRE TAG
+========================================= */
 
 .demo-genre {
   position: absolute;
-  bottom: 14px;
   left: 14px;
-  padding: 6px 13px;
+  bottom: 14px;
+  z-index: 3;
+  max-width: calc(100% - 80px);
+  padding: 7px 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 30px;
-  background: rgba(139, 92, 246, 0.85);
-  color: white;
-  font-size: 11px;
-  font-weight: 600;
+  color: #ffffff;
+  background: rgba(20, 18, 32, 0.7);
   backdrop-filter: blur(10px);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
 }
+
+/* =========================================
+   LIKE BUTTON
+========================================= */
 
 .demo-like-btn {
   position: absolute;
   top: 13px;
   right: 13px;
-  width: 36px;
-  height: 36px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  z-index: 5;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.4);
-  color: white;
+  color: #ffffff;
+  background: rgba(20, 18, 32, 0.65);
+  backdrop-filter: blur(10px);
   cursor: pointer;
-  transition: 0.3s;
+  transition:
+    background 0.3s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
-.demo-like-btn:hover,
-.demo-like-btn.liked {
-  color: #fb5c9b;
-  background: white;
+.demo-like-btn:hover {
+  transform: scale(1.1);
+  background: rgba(237, 91, 125, 0.9);
 }
+
+.demo-heart-icon {
+  font-size: 17px;
+  transition: transform 0.3s ease;
+}
+
+.demo-like-btn.liked {
+  color: #ff5478;
+  background: #ffffff;
+  box-shadow: 0 0 18px rgba(255, 84, 120, 0.35);
+}
+
+.demo-like-btn.liked .demo-heart-icon {
+  animation: heartPop 0.55s ease;
+}
+
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
+  }
+
+  25% {
+    transform: scale(1.55) rotate(-12deg);
+  }
+
+  45% {
+    transform: scale(0.85) rotate(10deg);
+  }
+
+  65% {
+    transform: scale(1.3) rotate(-6deg);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* =========================================
+   FLOATING HEART PARTICLES
+========================================= */
+
+.heart-particles {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.heart-particles span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: #ff5478;
+  font-size: 12px;
+  opacity: 0;
+  animation: heartBurst 0.8s ease-out forwards;
+}
+
+.heart-particles span:nth-child(1) {
+  --heart-x: -30px;
+  --heart-y: -28px;
+}
+
+.heart-particles span:nth-child(2) {
+  --heart-x: 28px;
+  --heart-y: -32px;
+  animation-delay: 0.04s;
+}
+
+.heart-particles span:nth-child(3) {
+  --heart-x: -35px;
+  --heart-y: 8px;
+  animation-delay: 0.08s;
+}
+
+.heart-particles span:nth-child(4) {
+  --heart-x: 35px;
+  --heart-y: 8px;
+  animation-delay: 0.02s;
+}
+
+.heart-particles span:nth-child(5) {
+  --heart-x: -15px;
+  --heart-y: 35px;
+  animation-delay: 0.06s;
+}
+
+.heart-particles span:nth-child(6) {
+  --heart-x: 15px;
+  --heart-y: -40px;
+  animation-delay: 0.1s;
+}
+
+@keyframes heartBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(
+      calc(-50% + var(--heart-x)),
+      calc(-50% + var(--heart-y))
+    ) scale(1.1);
+  }
+}
+
+/* =========================================
+   DEMO INFORMATION
+========================================= */
 
 .demo-info {
-  padding: 19px;
+  padding: 17px;
+  background: var(--bg-card);
 }
 
-.demo-title-row h3 {
-  font-size: 17px;
-  color: #fff;
-  font-weight: 700;
+.demo-title {
   margin: 0 0 7px;
-  white-space: nowrap;
   overflow: hidden;
+  color: var(--text-primary);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.4;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+
+.demo-card:hover .demo-title {
+  color: var(--primary);
 }
 
 .demo-artist {
-  color: #aaa3bc;
-  font-size: 13px;
   margin: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
+
+/* =========================================
+   BOTTOM DETAILS
+========================================= */
 
 .demo-card-bottom {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding-top: 17px;
-  margin-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 17px;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
 }
 
-.demo-duration,
-.demo-likes {
-  display: flex;
+.demo-duration {
+  display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #aaa3bc;
+  color: var(--text-muted);
   font-size: 12px;
+  font-weight: 600;
 }
 
-.demo-likes svg {
-  color: #ec4899;
+.demo-duration svg {
+  color: var(--primary);
+  font-size: 13px;
 }
 
-@media (max-width: 576px) {
+/* =========================================
+   LIKE COUNT
+========================================= */
+
+.demo-likes {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.demo-count-heart {
+  color: #e47b8c;
+  font-size: 13px;
+  transition: transform 0.3s ease;
+}
+
+.demo-likes.liked .demo-count-heart {
+  color: #ff5478;
+  animation: countHeartPop 0.5s ease;
+}
+
+@keyframes countHeartPop {
+  0% {
+    transform: scale(1);
+  }
+
+  35% {
+    transform: scale(1.7);
+  }
+
+  65% {
+    transform: scale(0.85);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* =========================================
+   ANIMATED LIKE NUMBER
+========================================= */
+
+.like-count {
+  display: inline-block;
+  min-width: 14px;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  transform-origin: center;
+}
+
+.like-count.count-animating {
+  animation: numberPop 0.35s ease;
+}
+
+@keyframes numberPop {
+  0% {
+    opacity: 0.6;
+    transform: translateY(5px) scale(0.8);
+  }
+
+  55% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.2);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================
+   TOUCH DEVICE EFFECTS
+========================================= */
+
+@media (hover: none) and (pointer: coarse) {
+  .demo-card:active {
+    transform: scale(0.98);
+    box-shadow: var(--shadow-md);
+  }
+
+  .demo-card:active .demo-cover > img {
+    transform: scale(1.04);
+  }
+
+  .demo-play-btn:active:not(:disabled) {
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+
+  .demo-like-btn:active {
+    transform: scale(0.9);
+    background: rgba(237, 91, 125, 0.9);
+  }
+}
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
   .demo-cover {
-    height: 200px;
+    height: 190px;
   }
 
   .demo-info {
     padding: 15px;
   }
+
+  .demo-title {
+    font-size: 16px;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 480px) {
+  .demo-card {
+    border-radius: 16px;
+  }
+
+  .demo-cover {
+    height: 175px;
+  }
+
+  .demo-play-btn {
+    width: 48px;
+    height: 48px;
+  }
+
+  .demo-like-btn {
+    width: 38px;
+    height: 38px;
+    top: 11px;
+    right: 11px;
+  }
+
+  .demo-info {
+    padding: 13px;
+  }
+
+  .demo-title {
+    font-size: 15px;
+  }
+
+  .demo-artist {
+    font-size: 12px;
+  }
+
+  .demo-card-bottom {
+    margin-top: 14px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+.demo-play-btn:focus-visible,
+.demo-like-btn:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .demo-card,
   .demo-cover img,
   .demo-play-btn,
-  .demo-like-btn {
+  .demo-like-btn,
+  .demo-heart-icon,
+  .demo-count-heart {
     transition: none !important;
+  }
+
+  .demo-like-btn.liked .demo-heart-icon,
+  .heart-particles span,
+  .demo-likes.liked .demo-count-heart,
+  .like-count.count-animating {
     animation: none !important;
   }
 }

@@ -2,7 +2,13 @@
 import React, { useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { FaMusic, FaLock, FaCheckCircle } from "react-icons/fa";
+
+import {
+  FaMusic,
+  FaLock,
+  FaCheckCircle,
+} from "react-icons/fa";
+
 import "../css/auth.css";
 
 const ResetPassword = () => {
@@ -11,6 +17,7 @@ const ResetPassword = () => {
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -20,6 +27,11 @@ const ResetPassword = () => {
 
     setError("");
     setSuccess("");
+
+    if (!token) {
+      setError("Invalid or missing password reset link.");
+      return;
+    }
 
     if (password.length < 8) {
       setError("Password must contain at least 8 characters.");
@@ -31,28 +43,30 @@ const ResetPassword = () => {
       return;
     }
 
-    try {
-      setLoading(true);
+    setLoading(true);
 
+    try {
       const response = await axios.post(
         `http://localhost:5000/api/auth/reset-password/${token}`,
         { password }
       );
 
       setSuccess(
-        response.data.message || "Password reset successfully!"
+        response.data.message ||
+          "Password reset successfully! You can now log in."
       );
 
       setPassword("");
       setConfirmPassword("");
 
       setTimeout(() => {
-        navigate("/login");
-      }, 2500);
+        navigate("/login", { replace: true });
+      }, 2000);
+
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Unable to reset password. Try again."
+          "Unable to reset password. Your link may have expired."
       );
     } finally {
       setLoading(false);
@@ -62,15 +76,23 @@ const ResetPassword = () => {
   return (
     <div className="auth-page">
       <div className="auth-card">
+
         <div className="auth-brand">
           <FaMusic />
           <span>Sound Stage</span>
         </div>
 
         <h2>Reset Password</h2>
-        <p>Create a new password for your account.</p>
 
-        {error && <div className="auth-error">{error}</div>}
+        <p>
+          Create a new password for your account.
+        </p>
+
+        {error && (
+          <div className="auth-error">
+            {error}
+          </div>
+        )}
 
         {success && (
           <div className="auth-success">
@@ -80,16 +102,19 @@ const ResetPassword = () => {
 
         {!success && (
           <form onSubmit={handleSubmit}>
+
             <label>New Password</label>
 
             <div className="auth-input">
               <FaLock />
+
               <input
                 type="password"
                 placeholder="Enter new password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 minLength={8}
+                autoComplete="new-password"
                 required
               />
             </div>
@@ -98,12 +123,14 @@ const ResetPassword = () => {
 
             <div className="auth-input">
               <FaLock />
+
               <input
                 type="password"
                 placeholder="Confirm new password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 minLength={8}
+                autoComplete="new-password"
                 required
               />
             </div>
@@ -111,12 +138,16 @@ const ResetPassword = () => {
             <button type="submit" disabled={loading}>
               {loading ? "Updating..." : "Reset Password"}
             </button>
+
           </form>
         )}
 
         <div className="auth-switch">
-          <Link to="/login">Back to Login</Link>
+          <Link to="/login">
+            Back to Login
+          </Link>
         </div>
+
       </div>
     </div>
   );

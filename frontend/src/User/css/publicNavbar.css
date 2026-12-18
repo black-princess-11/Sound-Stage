@@ -1,0 +1,243 @@
+
+.public-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  transition: box-shadow .3s ease, background .3s ease;
+}
+
+.public-navbar.navbar-scrolled {
+  box-shadow: 0 8px 30px rgba(20, 15, 40, .09);
+}
+
+.public-nav-container {
+  max-width: 1450px;
+  min-height: 82px;
+  margin: auto;
+  padding: 0 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+}
+
+.public-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-size: 23px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.public-brand > span:last-child > span {
+  color: var(--primary);
+}
+
+.brand-symbol {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 25px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+
+.public-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.public-nav-links > a {
+  position: relative;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 10px 0;
+  transition: color .25s ease;
+}
+
+.public-nav-links > a:hover,
+.public-nav-links > a.active {
+  color: var(--primary);
+}
+
+.public-nav-links > a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 3px;
+  width: 0;
+  height: 2px;
+  background: var(--primary);
+  transition: width .3s ease;
+}
+
+.public-nav-links > a:hover::after,
+.public-nav-links > a.active::after {
+  width: 100%;
+}
+
+.public-nav-actions,
+.public-mobile-auth {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.public-login-btn,
+.public-register-btn {
+  text-decoration: none;
+  padding: 11px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 750;
+  transition: .3s ease;
+}
+
+.public-login-btn {
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+
+.public-login-btn:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.public-register-btn {
+  color: white;
+  background: var(--primary);
+}
+
+.public-register-btn:hover {
+  color: white;
+  background: var(--primary-dark);
+  transform: translateY(-2px);
+}
+
+.public-mobile-auth {
+  display: none;
+}
+
+.public-menu-toggle {
+  display: none;
+  border: none;
+  background: transparent;
+  padding: 8px;
+  cursor: pointer;
+}
+
+.public-menu-toggle span {
+  display: block;
+  width: 25px;
+  height: 2px;
+  margin: 5px 0;
+  border-radius: 5px;
+  background: var(--text-primary);
+  transition: .3s;
+}
+
+@media (max-width: 1100px) {
+  .public-nav-links {
+    gap: 15px;
+  }
+
+  .public-nav-links > a {
+    font-size: 12px;
+  }
+
+  .public-nav-actions {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 900px) {
+  .public-nav-container {
+    min-height: 72px;
+  }
+
+  .public-menu-toggle {
+    display: block;
+    order: 3;
+  }
+
+  .public-nav-actions {
+    display: none;
+  }
+
+  .public-nav-links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 15px 6% 25px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 15px 25px rgba(0, 0, 0, .08);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-12px);
+    transition: .3s ease;
+  }
+
+  .public-nav-links.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .public-nav-links > a {
+    padding: 12px 0;
+    font-size: 15px;
+  }
+
+  .public-nav-links > a::after {
+    display: none;
+  }
+
+  .public-mobile-auth {
+    display: flex;
+    padding-top: 12px;
+  }
+
+  .public-mobile-auth > a {
+    flex: 1;
+    text-align: center;
+  }
+
+  .public-menu-toggle.active span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .public-menu-toggle.active span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .public-menu-toggle.active span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-navbar,
+  .public-nav-links,
+  .public-nav-links > a,
+  .public-register-btn,
+  .public-menu-toggle span {
+    transition: none;
+  }
+}
